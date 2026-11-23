@@ -386,14 +386,14 @@
             const items = [
                 { ok: expectedEl.value.length > 0, label: 'Expected text' },
                 { ok: actualEl.value.length > 0, label: 'Actual text' },
-                { ok: modelEl.value.trim().length > 0, label: 'Model name' },
-                { ok: selectedScreenshots.length > 0, label: `Screenshots${selectedScreenshots.length ? ` (${selectedScreenshots.length})` : ''}` },
-                { ok: YT_RE.test(ytEl.value.trim()), label: 'YouTube link' },
+                { ok: true, label: 'Model name', optional: !modelEl.value.trim() },
+                { ok: true, label: `Screenshots${selectedScreenshots.length ? ` (${selectedScreenshots.length})` : ''}`, optional: selectedScreenshots.length === 0 },
+                { ok: true, label: 'YouTube link', optional: !YT_RE.test(ytEl.value.trim()) },
             ];
             const readinessEl = document.getElementById('readiness');
             readinessEl.innerHTML = items.map(it => `
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium border ${it.ok ? 'pass-bg pass-border pass-text' : 'bg-oirie-bg border-oirie-line text-oirie-muted'}">
-                    <span>${it.ok ? '✓' : '●'}</span> ${it.label}
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium border ${it.ok && !it.optional ? 'pass-bg pass-border pass-text' : 'bg-oirie-bg border-oirie-line text-oirie-muted'}">
+                    <span>${it.ok && !it.optional ? '✓' : '○'}</span> ${it.label}${it.optional ? ' · optional' : ''}
                 </span>`).join('');
             compareBtn.disabled = !items.every(it => it.ok);
         }
