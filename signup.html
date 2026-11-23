@@ -6,6 +6,8 @@
     <title>Get Started — Rock Bench</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/convex@1.51.0/dist/browser.bundle.js"></script>
+    <script src="rb-convex.js"></script>
     <!-- Google Fonts: Inter & Newsreader (Editorial Serif) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -150,8 +152,6 @@
 
     <!-- Application Logic -->
     <script>
-        const RB_USER_KEY = 'rb_user';
-
         function toggleMobileMenu() {
             document.getElementById('mobile-menu').classList.toggle('hidden');
         }
@@ -165,11 +165,7 @@
             }, 2600);
         }
 
-        function rbSetUser(user) {
-            localStorage.setItem(RB_USER_KEY, JSON.stringify(user));
-        }
-
-        document.getElementById('signup-form').addEventListener('submit', (event) => {
+        document.getElementById('signup-form').addEventListener('submit', async (event) => {
             event.preventDefault();
 
             const name = document.getElementById('signup-name').value.trim();
@@ -185,11 +181,21 @@
             }
 
             errorEl.classList.add('hidden');
-            rbSetUser({ name: name, email: email, since: new Date().toISOString() });
-            showToast('Evaluator profile created');
-            setTimeout(() => {
-                window.location.href = 'dashboard.html';
-            }, 700);
+            const btn = event.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.textContent = 'Creating profile…';
+            try {
+                await RB.signUp(email, password, name);
+                showToast('Evaluator profile created.');
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 500);
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'Create Profile';
+                errorEl.textContent = err.message || 'Could not create profile.';
+                errorEl.classList.remove('hidden');
+            }
         });
     </script>
 </body>

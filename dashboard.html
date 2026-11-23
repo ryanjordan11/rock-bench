@@ -6,6 +6,8 @@
     <title>Dashboard — Rock Bench</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/convex@1.51.0/dist/browser.bundle.js"></script>
+    <script src="rb-convex.js"></script>
     <!-- Google Fonts: Inter & Newsreader (Editorial Serif) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -182,9 +184,6 @@
 
     <!-- Application Logic -->
     <script>
-        const RB_USER_KEY = 'rb_user';
-        const RB_RUNS_KEY = 'rb_runs';
-
         function toggleMobileMenu() {
             document.getElementById('mobile-menu').classList.toggle('hidden');
         }
@@ -198,6 +197,8 @@
             }, 2600);
         }
 
+        let allRuns = [];
+
         function rbGetUser() {
             try {
                 const raw = localStorage.getItem(RB_USER_KEY);
@@ -205,18 +206,6 @@
             } catch (error) {
                 return null;
             }
-        }
-
-        function rbGetRuns() {
-            try {
-                return JSON.parse(localStorage.getItem(RB_RUNS_KEY)) || [];
-            } catch (error) {
-                return [];
-            }
-        }
-
-        function rbSaveRuns(runs) {
-            localStorage.setItem(RB_RUNS_KEY, JSON.stringify(runs));
         }
 
         function rbEscape(s) {
@@ -428,8 +417,7 @@
             </div>`;
         }
 
-        function render() {
-            const user = rbGetUser();
+        function render(user, runs) {
             currentUser = user;
 
             document.getElementById('signed-out').classList.toggle('hidden', !!user);
@@ -439,9 +427,9 @@
             document.getElementById('profile-initial').textContent = (user.name || 'E').charAt(0).toUpperCase();
             document.getElementById('profile-name').textContent = user.name || 'Evaluator';
             document.getElementById('profile-email').textContent = user.email || '';
-            document.getElementById('profile-since').textContent = user.since ? rbFormatDate(user.since) : '—';
+            const sinceISO = user.since || (user.createdAt ? new Date(user.createdAt).toISOString() : null);
+            document.getElementById('profile-since').textContent = sinceISO ? rbFormatDate(sinceISO) : '—';
 
-            const runs = rbGetRuns();
             document.getElementById('stat-total').textContent = runs.length;
             document.getElementById('stat-pass').textContent = runs.filter(r => r.verdict === 'pass').length;
             document.getElementById('stat-fail').textContent = runs.filter(r => r.verdict === 'fail').length;
@@ -453,7 +441,7 @@
         }
 
         function findRun(id) {
-            return rbGetRuns().find(r => r.id === id);
+            return allRuns.find(r => r.id === id);
         }
 
         function downloadCert(id) {
@@ -466,24 +454,43 @@
             if (el) el.classList.toggle('hidden', !show);
         }
 
-        function submitDispute(id) {
-            const runs = rbGetRuns();
-            const run = runs.find(r => r.id === id);
+        async function submitDispute(id) {
             const reasonEl = document.getElementById(`dispute-reason-${id}`);
             const reason = reasonEl ? reasonEl.value.trim() : '';
             if (!reason) {
                 showToast('Add a short reason for the dispute.');
                 return;
             }
-            run.disputed = true;
-            run.disputeReason = reason;
-            run.disputedAt = new Date().toISOString();
-            rbSaveRuns(runs);
-            render();
-            showToast('Dispute filed — run flagged for review');
+            try {
+                await RB.disputeRun(id, reason);
+                allRuns = await RB.getMyRuns();
+                render(currentUser, allRuns);
+                showToast('Dispute filed. Run flagged for review.');
+            } catch (err) {
+                showToast(err.message || 'Could not file dispute.');
+            }
         }
 
-        window.addEventListener('DOMContentLoaded', render);
+        async function init() {
+            const me = await RB.me();
+            if (!me) {
+                render(null, []);
+                return;
+            }
+            try {
+                const n = await RB.maybeImportLocalRuns();
+                if (n > 0) showToast('Imported ' + n + ' earlier run' + (n === 1 ? '' : 's') + ' from this browser.');
+            } catch (err) { /* migration is best-effort */ }
+            try {
+                allRuns = await RB.getMyRuns();
+            } catch (err) {
+                showToast(err.message || 'Could not load runs.');
+                allRuns = [];
+            }
+            render(me, allRuns);
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
 </html>

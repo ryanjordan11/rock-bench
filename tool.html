@@ -6,6 +6,8 @@
     <title>Run a Benchmark — Rock Bench</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/convex@1.51.0/dist/browser.bundle.js"></script>
+    <script src="rb-convex.js"></script>
     <!-- Google Fonts: Inter & Newsreader (Editorial Serif) + JetBrains Mono for verification -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -331,20 +333,6 @@
             }
         }
 
-        function rbGetRuns() {
-            try {
-                return JSON.parse(localStorage.getItem(RB_RUNS_KEY)) || [];
-            } catch (error) {
-                return [];
-            }
-        }
-
-        function rbSaveRun(run) {
-            const runs = rbGetRuns();
-            runs.unshift(run);
-            localStorage.setItem(RB_RUNS_KEY, JSON.stringify(runs));
-        }
-
         /* ---------- readiness & live metadata ---------- */
 
         function updateMeta() {
@@ -464,9 +452,9 @@
                 disputedAt: null
             };
 
-            // Automatic, unavoidable record: every comparison lands on the profile.
-            rbSaveRun(run);
-            rbBatchRecordRun(run, result);
+            // Automatic, unavoidable record: every comparison lands on the server profile.
+            run.id = await RB.recordRun(run);
+            rbRefreshBatch();
             renderResults(run, result, expected, actual);
             document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
             showToast('Run recorded to your profile');
@@ -711,56 +699,35 @@
             showToast('Certificate downloaded');
         }
 
-        /* ---------- batch tracker ---------- */
+        /* ---------- batch tracker (server-side, survives refresh and devices) ---------- */
 
-        const RB_BATCH_KEY = 'rb_batch';
+        let rbBatchCache = null;
 
-        function rbBatchGet() {
-            try { return JSON.parse(localStorage.getItem(RB_BATCH_KEY)); } catch (e) { return null; }
-        }
-
-        function rbBatchSave(b) {
-            if (b) localStorage.setItem(RB_BATCH_KEY, JSON.stringify(b));
-            else localStorage.removeItem(RB_BATCH_KEY);
-            rbRenderBatch();
-        }
-
-        function rbBatchStart() {
+        async function rbBatchStart() {
             const n = parseInt(document.getElementById('batch-target-input').value, 10);
             if (!n || n < 1) { showToast('Enter how many runs you plan to do'); return; }
-            rbBatchSave({
-                target: n,
-                done: 0,
-                pass: 0,
-                fail: 0,
-                totalChars: 0,
-                totalBytes: 0,
-                runIds: [],
-                startedAtISO: new Date().toISOString(),
-                complete: false
-            });
-            showToast('Batch started. Target: ' + n + ' run' + (n === 1 ? '' : 's'));
+            try {
+                await RB.startBatch(n);
+                showToast('Batch started. Target: ' + n + ' run' + (n === 1 ? '' : 's'));
+            } catch (err) {
+                showToast(err.message || 'Could not start batch');
+            }
+            await rbRefreshBatch();
         }
 
-        function rbBatchRecordRun(run, result) {
-            const b = rbBatchGet();
-            if (!b || b.complete) return;
-            b.done += 1;
-            if (run.verdict === 'pass') b.pass += 1; else b.fail += 1;
-            b.totalChars += result.lenE + result.lenA;
-            b.totalBytes += result.byteE + result.byteA;
-            b.runIds.push(run.id);
-            if (b.done >= b.target) b.complete = true;
-            rbBatchSave(b);
-        }
-
-        function rbBatchCancel() {
-            rbBatchSave(null);
+        async function rbBatchCancel() {
+            try { await RB.clearBatch(); } catch (err) { /* ignore */ }
+            rbBatchCache = null;
+            rbRenderBatch();
             showToast('Batch cleared. Runs already recorded stay on your profile.');
         }
 
-        function rbBatchReportHtml(b, user) {
-            const runs = b.runIds.map(id => (rbGetRuns() || []).find(r => r.id === id)).filter(Boolean);
+        async function rbRefreshBatch() {
+            rbBatchCache = await RB.getMyBatch();
+            rbRenderBatch();
+        }
+
+        function rbBatchReportHtml(b, user, runs) {
             const rows = runs.map((r, i) => `
                 <tr>
                     <td class="n">${i + 1}</td>
@@ -820,10 +787,12 @@
 </html>`;
         }
 
-        function downloadBatchReport() {
-            const b = rbBatchGet();
+        async function downloadBatchReport() {
+            const b = rbBatchCache;
             if (!b || !b.runIds.length) { showToast('No batch runs to report yet'); return; }
-            const blob = new Blob([rbBatchReportHtml(b, rbGetUser())], { type: 'text/html' });
+            const all = await RB.getMyRuns();
+            const runs = b.runIds.map(id => all.find(r => r.id === id)).filter(Boolean);
+            const blob = new Blob([rbBatchReportHtml(b, rbGetUser(), runs)], { type: 'text/html' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -838,7 +807,7 @@
         function rbRenderBatch() {
             const panel = document.getElementById('batch-panel');
             if (!panel) return;
-            const b = rbBatchGet();
+            const b = rbBatchCache;
             if (!b) {
                 panel.innerHTML = `
                     <span class="text-[11px] font-bold tracking-[0.14em] uppercase text-oirie-ink">Batch Mode</span>
@@ -874,6 +843,7 @@
         window.rbBatchCancel = rbBatchCancel;
         window.downloadBatchReport = downloadBatchReport;
         rbRenderBatch();
+        rbRefreshBatch();
 
         /* ---------- samples ---------- */
 
@@ -926,9 +896,11 @@
         window.runCompare = runCompare;
         window.toggleMobileMenu = toggleMobileMenu;
 
-        window.addEventListener('DOMContentLoaded', () => {
-            const user = rbGetUser();
-            if (!user) {
+        window.addEventListener('DOMContentLoaded', async () => {
+            let user = rbGetUser();
+            const me = await RB.me();
+            if (me) user = me;
+            if (!me && !user) {
                 // No escape hatch: benchmarks can only be run under a signed-in evaluator.
                 window.location.replace('signin.html?from=tool');
                 return;

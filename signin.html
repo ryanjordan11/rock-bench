@@ -6,6 +6,8 @@
     <title>Sign In — Rock Bench</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/convex@1.51.0/dist/browser.bundle.js"></script>
+    <script src="rb-convex.js"></script>
     <!-- Google Fonts: Inter & Newsreader (Editorial Serif) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -146,8 +148,6 @@
 
     <!-- Application Logic -->
     <script>
-        const RB_USER_KEY = 'rb_user';
-
         function toggleMobileMenu() {
             document.getElementById('mobile-menu').classList.toggle('hidden');
         }
@@ -161,46 +161,32 @@
             }, 2600);
         }
 
-        function rbGetUser() {
-            try {
-                const raw = localStorage.getItem(RB_USER_KEY);
-                return raw ? JSON.parse(raw) : null;
-            } catch (error) {
-                return null;
-            }
-        }
-
-        function rbSetUser(user) {
-            localStorage.setItem(RB_USER_KEY, JSON.stringify(user));
-        }
-
         window.addEventListener('DOMContentLoaded', () => {
-            // Contextual note when redirected here from the tool page
             const params = new URLSearchParams(window.location.search);
             if (params.get('from') === 'tool') {
                 document.getElementById('signin-note').classList.remove('hidden');
             }
-
-            // Already signed in? Go straight to the profile.
-            if (rbGetUser()) {
+            if (RB.signedIn()) {
                 window.location.href = 'dashboard.html';
             }
         });
 
-        document.getElementById('signin-form').addEventListener('submit', (event) => {
+        document.getElementById('signin-form').addEventListener('submit', async (event) => {
             event.preventDefault();
             const email = document.getElementById('signin-email').value.trim();
-            const existing = rbGetUser();
-            if (existing && existing.email && existing.email.toLowerCase() === email.toLowerCase()) {
-                rbSetUser(existing);
-            } else {
-                const name = email.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-                rbSetUser({ name: name || 'Evaluator', email: email, since: new Date().toISOString() });
+            const password = document.getElementById('signin-password').value;
+            const btn = event.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.textContent = 'Signing in…';
+            try {
+                await RB.signIn(email, password);
+                showToast('Signed in. Opening your record.');
+                setTimeout(() => { window.location.href = 'dashboard.html'; }, 500);
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'Sign In';
+                showToast(err.message || 'Sign in failed');
             }
-            showToast('Signed in — opening your record');
-            setTimeout(() => {
-                window.location.href = 'dashboard.html';
-            }, 700);
         });
     </script>
 </body>

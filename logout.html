@@ -6,6 +6,8 @@
     <title>Signed Out — Rock Bench</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/convex@1.51.0/dist/browser.bundle.js"></script>
+    <script src="rb-convex.js"></script>
     <!-- Google Fonts: Inter & Newsreader (Editorial Serif) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -121,7 +123,7 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            localStorage.removeItem('rb_user');
+            RB.signOut();
         });
     </script>
 </body>
