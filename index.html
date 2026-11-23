@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Bench: Measuring AI Memory Through Verifiable Testing</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Newsreader (Editorial Serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Newsreader', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        oirie: {
+                            bg: '#F4F5ED',
+                            panel: '#F8F9F2',
+                            surface: '#FFFFFF',
+                            ink: '#121511',
+                            muted: '#5C6358',
+                            line: '#DCE0D1',
+                            lime: '#B9F227',
+                            limeText: '#142600',
+                            forest: '#457622',
+                            forestDark: '#2E5215',
+                            sage: '#E8F2D6'
+                        }
+                    },
+                    boxShadow: {
+                        'ui': '0 24px 60px -15px rgba(18, 21, 17, 0.22)',
+                        'flat': 'none'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Textured forest & lime-green grain backdrop */
+        .oirie-grain-backdrop {
+            background-color: #2f5718;
+            background-image:
+                radial-gradient(ellipse 65% 85% at 46% 32%, rgba(196, 245, 36, 0.88) 0%, rgba(132, 196, 28, 0.45) 45%, transparent 75%),
+                radial-gradient(ellipse 50% 70% at 86% 25%, rgba(186, 238, 34, 0.65) 0%, rgba(65, 118, 34, 0.2) 55%, transparent 80%),
+                radial-gradient(ellipse 75% 90% at 15% 65%, rgba(26, 52, 12, 0.9) 0%, rgba(56, 102, 27, 0.5) 55%, transparent 85%),
+                linear-gradient(120deg, #1b360d 0%, #4d7e24 38%, #c6f624 58%, #325b18 82%, #19320c 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .oirie-grain-backdrop::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: 0.22;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.45) 0.65px, transparent 0.65px),
+                              radial-gradient(rgba(10, 20, 5, 0.55) 0.65px, transparent 0.65px);
+            background-size: 4px 4px;
+            background-position: 0 0, 2px 2px;
+        }
+    </style>
+</head>
+<body class="bg-oirie-bg text-oirie-ink font-sans min-h-screen flex flex-col antialiased selection:bg-oirie-lime selection:text-oirie-ink">
+
+    <!-- Top Structural Grid Navigation Bar -->
+    <header class="w-full border-b border-oirie-line bg-oirie-bg/95 backdrop-blur-sm sticky top-0 z-40">
+        <div class="max-w-[1280px] mx-auto flex items-center justify-between h-14">
+
+            <!-- Brand Logo (Four-point star + Rock Bench) -->
+            <a href="index.html" class="px-4 sm:px-6 h-full flex items-center gap-2 focus:outline-none group">
+                <svg class="w-4 h-4 text-oirie-ink transition-transform duration-300 group-hover:rotate-45" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+                </svg>
+                <span class="font-sans font-bold text-[21px] tracking-[-0.04em] text-oirie-ink">Rock Bench</span>
+            </a>
+
+            <!-- Right Structural Nav Cells (Home | Get Started) -->
+            <div class="hidden md:flex items-center h-full border-l border-oirie-line">
+                <a href="index.html" data-nav="home" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink hover:bg-black/[0.03] transition-colors flex items-center bg-black/[0.05] font-semibold">
+                    Home
+                </a>
+                <a href="dashboard.html" data-nav="account" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink border-l border-oirie-line hover:bg-black/[0.03] transition-colors flex items-center">
+                    Dashboard
+                </a>
+                <a href="signup.html" data-nav="signup" class="h-full px-5 text-[13px] font-medium bg-oirie-ink text-white hover:bg-[#262c24] transition-colors flex items-center">
+                    Get Started
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button onclick="toggleMobileMenu()" class="md:hidden px-4 h-full flex items-center justify-center text-oirie-ink border-l border-oirie-line" aria-label="Toggle Menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-oirie-line bg-oirie-bg divide-y divide-oirie-line">
+            <a href="index.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Home</a>
+            <a href="dashboard.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Dashboard</a>
+            <a href="tool.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Run a Benchmark</a>
+            <a href="leaderboard.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Explore the Leaderboard</a>
+            <a href="signup.html" class="block w-full text-left px-5 py-3 text-sm font-semibold bg-oirie-ink text-white">Get Started</a>
+        </div>
+    </header>
+
+    <!-- Custom Toast Notification Banner -->
+    <div id="toast-container" class="fixed bottom-16 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-oirie-ink text-white px-4 py-2.5 text-xs font-medium flex items-center gap-2.5 border border-white/15 shadow-lg">
+            <span class="w-2 h-2 bg-oirie-lime inline-block"></span>
+            <span id="toast-message">Action completed</span>
+        </div>
+    </div>
+
+    <!-- Main Content: Homepage -->
+    <main class="flex-grow w-full">
+        <section class="max-w-[1280px] mx-auto">
+            <!-- Top Editorial Split Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 border-b border-oirie-line">
+                <!-- Left Column: Benchmark Summary + Subcopy -->
+                <div class="lg:col-span-5 p-5 sm:p-7 border-b lg:border-b-0 lg:border-r border-oirie-line flex flex-col justify-between">
+                    <div>
+                        <p class="text-[14px] leading-[1.55] text-oirie-ink font-semibold mb-2">
+                            A transparent benchmark for evaluating memory, recall, and consistency in AI systems.
+                        </p>
+                        <p class="text-[13.5px] leading-[1.6] text-oirie-muted mb-3">
+                            Run standardized tests, verify results through deterministic comparison, and explore performance across models on an open public leaderboard.
+                        </p>
+                        <p class="text-[13.5px] leading-[1.6] text-oirie-muted">
+                            Every test contributes to a growing record of measurable AI memory performance.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Column: Editorial Serif Headline -->
+                <div class="lg:col-span-7 p-5 sm:p-8 lg:px-10 lg:py-7 flex items-center">
+                    <h1 class="font-serif font-normal text-[40px] sm:text-[54px] lg:text-[64px] leading-[1.03] tracking-[-0.03em] text-oirie-ink">
+                        Measuring AI Memory<br />
+                        Through Verifiable Testing.
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Action Row + Textured Lime/Forest Backdrop -->
+            <div class="relative">
+                <!-- Top bar with tagline -->
+                <div class="relative z-20 flex flex-wrap items-center justify-end border-b border-oirie-line bg-oirie-bg">
+                    <div class="flex items-center px-5 h-11 text-[12.5px] text-oirie-ink">
+                        <em>Reproducible testing. Objective results. Open evaluation.</em>
+                    </div>
+                </div>
+
+                <!-- Textured Green/Lime Showcase Container with expanded top-left cutout notch -->
+                <div class="relative">
+                    <div class="oirie-grain-backdrop relative px-4 sm:px-10 pt-14 sm:pt-20 pb-16 sm:pb-24">
+                    <div class="relative z-20 bg-oirie-bg border-r border-b border-oirie-line w-full sm:w-[410px] pt-3 pb-3.5 px-3.5 sm:px-4 mb-6 lg:mb-0 lg:absolute lg:-top-2 lg:left-0">
+                        <div class="flex flex-nowrap items-center -translate-y-[3px] -translate-x-[23px]">
+                            <a href="tool.html" class="group flex items-center shrink-0 bg-oirie-ink text-white pl-4 pr-0 h-11 text-[13px] font-medium hover:bg-[#1e241c] transition-colors">
+                                <span class="pr-4">Run a Benchmark</span>
+                                <span class="w-11 h-full bg-oirie-lime text-oirie-ink flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M4 12L12 4M12 4H5.5M12 4V10.5" />
+                                    </svg>
+                                </span>
+                            </a>
+
+                            <a href="leaderboard.html" class="flex items-center gap-2 px-3.5 h-11 text-[13px] font-medium text-oirie-ink hover:bg-black/[0.03] transition-colors whitespace-nowrap">
+                                <span class="w-2 h-2 bg-oirie-ink inline-block shrink-0"></span>
+                                <span>Explore the Leaderboard</span>
+                            </a>
+                        </div>
+                    </div>
+                    <!-- Floating Application Window Mockup -->
+                    <div class="relative z-10 max-w-[980px] mx-auto mt-8 sm:mt-12 bg-oirie-panel border border-black/10 shadow-ui text-oirie-ink">
+
+                        <!-- App Top Bar -->
+                        <div class="h-12 px-4 sm:px-6 bg-white border-b border-oirie-line flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-3.5 h-3.5 text-oirie-ink" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+                                </svg>
+                                <span class="font-bold text-[15px] tracking-tight">Rock Bench</span>
+                            </div>
+
+                            <!-- Sub-navigation Tabs -->
+                            <div class="hidden sm:flex items-center gap-1 text-[12px] font-medium">
+                                <button onclick="setMockTab('intelligence')" id="mock-tab-intelligence" class="px-3 py-1.5 bg-oirie-ink text-white">Benchmarks</button>
+                                <button onclick="setMockTab('customers')" id="mock-tab-customers" class="px-3 py-1.5 text-oirie-muted hover:text-oirie-ink">Models</button>
+                                <button onclick="setMockTab('agents')" id="mock-tab-agents" class="px-3 py-1.5 text-oirie-muted hover:text-oirie-ink">Verifiers</button>
+                                <button onclick="setMockTab('sources')" id="mock-tab-sources" class="px-3 py-1.5 text-oirie-muted hover:text-oirie-ink">Leaderboard</button>
+                            </div>
+
+                            <!-- User Profile Pill -->
+                            <div class="flex items-center gap-2.5 text-right">
+                                <img src="https://placehold.co/28x28/394235/ffffff?text=JL" onerror="this.src='https://placehold.co/28x28/394235/ffffff?text=JL'" alt="Jordan Lee" class="w-7 h-7 object-cover">
+                                <div class="hidden xs:block sm:block leading-tight">
+                                    <div class="text-[11px] font-semibold text-oirie-ink">Jordan Lee</div>
+                                    <div class="text-[10px] text-oirie-muted">jordan.lee@rockbench.com</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3-Column App Body -->
+                        <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[430px]">
+
+                            <!-- Column 1: Ask Rock Bench Assistant -->
+                            <div class="lg:col-span-3 p-4 border-b lg:border-b-0 lg:border-r border-oirie-line bg-[#F4F5EC] flex flex-col justify-between gap-4">
+                                <div>
+                                    <div class="flex items-center justify-between text-[12px] font-semibold text-oirie-ink mb-3">
+                                        <span>Ask Rock Bench</span>
+                                        <button onclick="cycleAskPrompt()" class="text-oirie-muted hover:text-oirie-ink text-sm leading-none" title="Cycle prompt">+</button>
+                                    </div>
+
+                                    <!-- User Prompt Box -->
+                                    <div class="bg-white border border-oirie-line p-2.5 mb-2.5">
+                                        <div class="text-[10px] text-oirie-muted mb-1">You</div>
+                                        <p id="ask-user-text" class="text-[11px] leading-[1.45] text-oirie-ink">
+                                            Which models pass multi-turn recall across 32k tokens?
+                                        </p>
+                                    </div>
+
+                                    <!-- Assistant Reply Box -->
+                                    <div class="bg-oirie-sage/85 border border-[#C9DCAC] p-2.5 mb-4">
+                                        <div class="flex items-center gap-1 text-[10px] font-semibold text-oirie-forestDark mb-1">
+                                            <span>✦</span>
+                                            <span>Rock Bench</span>
+                                        </div>
+                                        <p id="ask-oirie-reply" class="text-[11px] font-medium text-oirie-ink leading-[1.4] mb-1">
+                                            8 runs verified with deterministic match scores above 90%.
+                                        </p>
+                                        <p id="ask-oirie-detail" class="text-[10px] text-oirie-muted leading-[1.4]">
+                                            Each output is checked against ground-truth assertions for exact recall and state consistency.
+                                        </p>
+                                    </div>
+
+                                    <!-- Top Verified Models -->
+                                    <div class="text-[10px] font-semibold uppercase tracking-wider text-oirie-muted mb-2">
+                                        Top Verified Models
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <button onclick="selectAccountDetail('linear')" class="w-full text-left bg-white border border-oirie-forest/40 p-2 flex items-center justify-between hover:bg-oirie-sage/30 transition-colors">
+                                            <div>
+                                                <div class="text-[11px] font-semibold text-oirie-ink">RB-Core 4.2</div>
+                                                <div class="text-[10px] text-oirie-muted">Recall +94.2%</div>
+                                            </div>
+                                            <span class="px-1.5 py-0.5 bg-oirie-sage text-oirie-forestDark text-[10px] font-bold">94</span>
+                                        </button>
+
+                                        <button onclick="selectAccountDetail('notion')" class="w-full text-left bg-white/80 border border-oirie-line p-2 flex items-center justify-between hover:bg-white transition-colors">
+                                            <div>
+                                                <div class="text-[11px] font-semibold text-oirie-ink">ScribeLong-32k</div>
+                                                <div class="text-[10px] text-oirie-muted">32-hop chain pass</div>
+                                            </div>
+                                            <span class="px-1.5 py-0.5 bg-[#EEF1E6] text-oirie-ink text-[10px] font-bold">89</span>
+                                        </button>
+
+                                        <button onclick="selectAccountDetail('loom')" class="w-full text-left bg-white/60 border border-oirie-line p-2 flex items-center justify-between hover:bg-white transition-colors opacity-85">
+                                            <div>
+                                                <div class="text-[11px] font-semibold text-oirie-ink">TraceMini-8k</div>
+                                                <div class="text-[10px] text-oirie-muted">Drift at 16k+</div>
+                                            </div>
+                                            <span class="px-1.5 py-0.5 bg-[#EEF1E6] text-oirie-ink text-[10px] font-bold">84</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Column 2: Benchmark Ledger -->
+                            <div class="lg:col-span-4 p-4 border-b lg:border-b-0 lg:border-r border-oirie-line bg-white">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <h2 class="text-[13px] font-semibold text-oirie-ink">Benchmark ledger</h2>
+                                    <span class="px-1.5 py-0.5 bg-oirie-sage text-oirie-forestDark text-[10px] font-semibold">12 new</span>
+                                </div>
+
+                                <!-- Sub-filters -->
+                                <div class="flex items-center gap-4 text-[11px] border-b border-oirie-line pb-2 mb-3.5">
+                                    <button onclick="filterInbox('for-you')" id="inbox-filter-for-you" class="font-semibold text-oirie-forestDark border-b-2 border-oirie-forest pb-2 -mb-[9px]">Verified</button>
+                                    <button onclick="filterInbox('all')" id="inbox-filter-all" class="text-oirie-muted hover:text-oirie-ink">All runs</button>
+                                    <button onclick="filterInbox('saved')" id="inbox-filter-saved" class="text-oirie-muted hover:text-oirie-ink">Saved</button>
+                                </div>
+
+                                <!-- 3 Stat Counters -->
+                                <div class="grid grid-cols-3 gap-2 pb-3.5 mb-3.5 border-b border-oirie-line">
+                                    <div>
+                                        <div class="text-[18px] font-semibold text-oirie-ink leading-none">8</div>
+                                        <div class="text-[10px] text-oirie-muted mt-1">Passed suites</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-[18px] font-semibold text-oirie-ink leading-none">3</div>
+                                        <div class="text-[10px] text-oirie-muted mt-1">Drift flags</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-[18px] font-semibold text-oirie-ink leading-none">14</div>
+                                        <div class="text-[10px] text-oirie-muted mt-1">Test suites</div>
+                                    </div>
+                                </div>
+
+                                <!-- Priority Signals List -->
+                                <div class="text-[10px] font-semibold uppercase tracking-wider text-oirie-muted mb-2">
+                                    Deterministic Runs
+                                </div>
+                                <div class="space-y-2">
+                                    <div onclick="selectAccountDetail('linear')" class="cursor-pointer bg-[#477921] text-white p-3">
+                                        <div class="flex items-center gap-1.5 text-[11px] font-semibold">
+                                            <span>✦</span>
+                                            <span>Deterministic match verified</span>
+                                        </div>
+                                        <div class="text-[11px] text-white/95 mt-1">RB-Core 4.2 | Recall 94.2%</div>
+                                        <div class="flex items-center justify-between text-[10px] text-white/75 mt-2">
+                                            <span>Recall Suite v2</span>
+                                            <span>Just now</span>
+                                        </div>
+                                    </div>
+
+                                    <div onclick="selectAccountDetail('orbit')" class="cursor-pointer bg-[#F8F9F2] border border-oirie-line p-3 hover:border-oirie-ink/30 transition-colors">
+                                        <div class="flex items-center gap-1.5 text-[11px] font-semibold text-oirie-ink">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-600 inline-block"></span>
+                                            <span>Consistency mismatch</span>
+                                        </div>
+                                        <div class="text-[11px] text-oirie-muted mt-1">Orbit-7B · Contradicted fact at turn 18</div>
+                                        <div class="flex items-center justify-between text-[10px] text-oirie-muted mt-2">
+                                            <span>Consistency Check</span>
+                                            <span>12 min ago</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Column 3: Signal Detail Inspector -->
+                            <div class="lg:col-span-5 p-5 bg-[#FAFBF6] flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-4">
+                                        <div class="flex items-center gap-1.5 text-[11px]">
+                                            <span id="detail-badge" class="px-2 py-0.5 bg-oirie-sage text-oirie-forestDark font-medium">✦ Deterministic Verifier</span>
+                                            <span class="text-oirie-muted">/</span>
+                                            <span id="detail-account-name" class="font-medium text-oirie-ink">RB-Core 4.2</span>
+                                        </div>
+                                        <a href="tool.html" class="text-oirie-muted hover:text-oirie-ink text-xs font-medium">•••</a>
+                                    </div>
+
+                                    <h3 id="detail-headline" class="font-serif text-[25px] leading-[1.15] text-oirie-ink mb-1.5">
+                                        Exact recall. Deterministic proof.
+                                    </h3>
+                                    <p id="detail-sub" class="text-[12px] text-oirie-muted mb-4">
+                                        RB-Core 4.2 passed all multi-session memory assertions.
+                                    </p>
+
+                                    <!-- Account Metric Strip -->
+                                    <div class="bg-oirie-sage/75 border border-[#C9DCAC] p-3.5 mb-4">
+                                        <div class="flex items-center gap-2 mb-3">
+                                            <span id="detail-initial" class="w-4 h-4 bg-oirie-ink text-white text-[10px] font-bold flex items-center justify-center">R</span>
+                                            <span id="detail-entity" class="text-[12px] font-semibold text-oirie-ink">RB-Core 4.2</span>
+                                            <span id="detail-status" class="px-1.5 py-0.5 bg-white text-oirie-forestDark text-[10px] font-semibold border border-[#C9DCAC]">Verified</span>
+                                        </div>
+
+                                        <div class="grid grid-cols-3 gap-2">
+                                            <div>
+                                                <div id="metric-1-val" class="text-[15px] font-semibold text-oirie-ink">94.2%</div>
+                                                <div id="metric-1-lbl" class="text-[10px] text-oirie-muted">Exact recall</div>
+                                            </div>
+                                            <div>
+                                                <div id="metric-2-val" class="text-[15px] font-semibold text-oirie-ink">32 / 32</div>
+                                                <div id="metric-2-lbl" class="text-[10px] text-oirie-muted">State checks</div>
+                                            </div>
+                                            <div>
+                                                <div id="metric-3-val" class="text-[15px] font-semibold text-oirie-ink">0.00%</div>
+                                                <div id="metric-3-lbl" class="text-[10px] text-oirie-muted">Drift delta</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Why this matters -->
+                                    <div class="text-[12px] font-semibold text-oirie-ink mb-1">Deterministic check</div>
+                                    <p id="detail-why" class="text-[11px] leading-[1.5] text-oirie-muted mb-3.5">
+                                        Every recalled key, timestamp, and constraint matched the expected reference state across repeated seeds without LLM-as-a-judge guesswork.
+                                    </p>
+
+                                    <!-- Source Chips -->
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <span class="px-2 py-1 bg-white border border-oirie-line text-[10px] font-medium text-oirie-ink">↗ Seed #4091</span>
+                                        <span class="px-2 py-1 bg-white border border-oirie-line text-[10px] font-medium text-oirie-ink">↗ Exact diff pass</span>
+                                        <span class="px-2 py-1 bg-white border border-oirie-line text-[10px] font-medium text-oirie-ink">↗ Leaderboard #1</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Overlapping Logo Strip -->
+                    <div class="relative z-20 max-w-[820px] mx-auto -mt-4 bg-[#E6E7DF] border border-oirie-line px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 text-oirie-muted">
+                        <span class="text-[11px] font-bold tracking-[0.14em] uppercase">LOGOIPSUM</span>
+                        <span class="text-[12px] font-semibold tracking-tight flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full border-2 border-current inline-block"></span>
+                            <span>Logoipsum</span>
+                        </span>
+                        <span class="text-[12px] font-bold italic tracking-tight">Logoipsum</span>
+                        <span class="text-[12px] font-semibold tracking-tight flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rotate-45 border border-current inline-block"></span>
+                            <span>Logoipsum</span>
+                        </span>
+                        <span class="text-[11px] font-bold tracking-[0.12em] uppercase">LOGOIPSUM</span>
+                    </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- The Problem Section -->
+            <section id="custom-blank-section" aria-label="The Problem" class="w-full bg-oirie-bg border-t border-oirie-line">
+                <div class="px-4 sm:px-10 py-20 sm:py-28 flex flex-col items-center justify-center text-center">
+                    <div class="text-[11px] font-mono tracking-[0.14em] uppercase text-oirie-ink/80 mb-7">
+                        [*] 1/THE PROBLEM
+                    </div>
+
+                    <div id="problem-statement" class="max-w-[780px] mx-auto font-sans font-normal text-[28px] sm:text-[38px] lg:text-[42px] leading-[1.2] tracking-[-0.025em] text-oirie-ink/25">
+                        You can’t grade a memory test with something that can’t remember. Today’s benchmarks use AI judges, the same technology that forgets and makes things up, to score memory. That’s not measurement. That’s opinion. Rock Bench takes the judge out completely. Every answer is compared character-for-character against a fixed required output. No opinions. No interpretation. Pass or fail, with proof attached to every run.
+                    </div>
+                </div>
+
+                <!-- 4-Column Pillar Strip -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-oirie-line bg-oirie-bg text-left">
+                    <div class="p-6 sm:p-7 border-b lg:border-b-0 sm:border-r border-oirie-line flex flex-col justify-between min-h-[175px]">
+                        <div>
+                            <h2 class="text-[12px] font-semibold uppercase tracking-[0.06em] text-oirie-ink">
+                                MEMORY RECALL
+                            </h2>
+                            <p class="text-[13px] text-oirie-muted mt-1">
+                                Verify exact recall across turns and context
+                            </p>
+                        </div>
+                        <div class="mt-8 text-oirie-ink">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <circle cx="6" cy="6" r="2.2" />
+                                <circle cx="12" cy="6" r="2.2" />
+                                <circle cx="18" cy="6" r="2.2" />
+                                <circle cx="6" cy="12" r="2.2" />
+                                <circle cx="12" cy="12" r="2.2" />
+                                <circle cx="18" cy="12" r="2.2" />
+                                <circle cx="6" cy="18" r="2.2" />
+                                <circle cx="12" cy="18" r="2.2" />
+                                <circle cx="18" cy="18" r="2.2" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="p-6 sm:p-7 border-b lg:border-b-0 lg:border-r border-oirie-line flex flex-col justify-between min-h-[175px]">
+                        <div>
+                            <h2 class="text-[12px] font-semibold uppercase tracking-[0.06em] text-oirie-ink">
+                                DETERMINISTIC PROOF
+                            </h2>
+                            <p class="text-[13px] text-oirie-muted mt-1">
+                                Compare outputs against fixed ground truth
+                            </p>
+                        </div>
+                        <div class="mt-8 text-oirie-ink">
+                            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle cx="14" cy="15" r="9" />
+                                <circle cx="14" cy="15" r="2.2" fill="currentColor" />
+                                <path d="M11 4h6M14 4v2" stroke-linecap="round" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="p-6 sm:p-7 border-b sm:border-b-0 sm:border-r border-oirie-line flex flex-col justify-between min-h-[175px]">
+                        <div>
+                            <h2 class="text-[12px] font-semibold uppercase tracking-[0.06em] text-oirie-ink">
+                                DRIFT DETECTION
+                            </h2>
+                            <p class="text-[13px] text-oirie-muted mt-1">
+                                Catch state decay and contradictions early
+                            </p>
+                        </div>
+                        <div class="mt-8 text-oirie-ink">
+                            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true">
+                                <circle cx="14" cy="12" r="6.5" />
+                                <rect x="11.5" y="19.5" width="5" height="2" rx="1" />
+                                <path d="M14 2v2.5M4.5 12H2M26 12h-2.5M6.8 4.8l1.8 1.8M21.2 4.8l-1.8 1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="p-6 sm:p-7 flex flex-col justify-between min-h-[175px]">
+                        <div>
+                            <h2 class="text-[12px] font-semibold uppercase tracking-[0.06em] text-oirie-ink">
+                                OPEN LEADERBOARD
+                            </h2>
+                            <p class="text-[13px] text-oirie-muted mt-1">
+                                Track reproducible results across models
+                            </p>
+                        </div>
+                        <div class="mt-8 text-oirie-ink">
+                            <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <circle cx="14" cy="15" r="8.5" />
+                                <path d="M14 6.5v17M5.5 15h17" />
+                                <circle cx="14" cy="15" r="3" fill="#F4F5ED" stroke="currentColor" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Split Showcase & Metrics Strip -->
+            <section id="memory-showcase-strip" aria-label="Memory Benchmark Metrics" class="w-full bg-oirie-bg border-t border-oirie-line py-12 sm:py-16 px-4 sm:px-8">
+                <div class="max-w-[1180px] mx-auto grid grid-cols-1 lg:grid-cols-12 border border-oirie-line">
+                    <!-- Left Panel: Textured Lime/Forest Backdrop -->
+                    <div class="lg:col-span-6 oirie-grain-backdrop text-white p-7 sm:p-9 flex flex-col justify-between min-h-[340px] sm:min-h-[380px]">
+                        <div class="relative z-10 max-w-[430px]">
+                            <h2 class="font-serif font-normal text-[24px] sm:text-[30px] lg:text-[34px] leading-[1.12] tracking-[-0.015em] text-white">
+                                THE FIRST SYSTEM THAT MAKES AN LLM REMEMBER PERFECTLY
+                            </h2>
+                            <p class="text-[13.5px] sm:text-[14px] leading-[1.55] text-white/85 mt-3">
+                                Extensively tested across multiple datasets and file sizes. This benchmark alone: 9,127,391 characters reproduced verbatim across 250+ consecutive runs with 0 failures, SHA-256 verified. The system delivers perfect recall at scale.
+                            </p>
+                        </div>
+
+                        <a href="tool.html" class="relative z-10 mt-8 w-full bg-white text-oirie-ink pl-4 pr-1.5 py-1.5 flex items-center justify-between text-[13px] font-medium hover:bg-[#F8F9F2] transition-colors">
+                            <span>Run a Benchmark</span>
+                            <span class="w-8 h-8 bg-oirie-lime text-oirie-ink flex items-center justify-center">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M4 12L12 4M12 4H5.5M12 4V10.5" />
+                                </svg>
+                            </span>
+                        </a>
+                    </div>
+
+                    <!-- Center Panel: High-Contrast Lime Stat Block -->
+                    <div class="lg:col-span-3 bg-oirie-lime text-oirie-ink p-6 sm:p-7 flex flex-col justify-between min-h-[260px] lg:min-h-[380px] border-t lg:border-t-0 lg:border-l border-black/10">
+                        <div>
+                            <div class="inline-block border border-white/80 px-3 py-2">
+                                <div id="memory-probe-counter" data-target="9127391" class="text-[30px] sm:text-[34px] font-normal tracking-[-0.03em] leading-none text-oirie-ink tabular-nums whitespace-nowrap">
+                                    0
+                                </div>
+                                <div class="text-[11px] font-semibold uppercase tracking-[0.08em] text-oirie-ink mt-1">
+                                    Million
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8">
+                            <p class="text-[11px] font-bold uppercase tracking-[0.06em] text-oirie-ink leading-[1.35]">
+                                characters verbatim recall verified independently
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Right Stack: Top White (0% HALUCINATIONS) & Bottom Dark Ink (SHA-256) -->
+                    <div class="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-2 border-t lg:border-t-0 lg:border-l border-oirie-line">
+                        <div class="bg-white text-oirie-ink p-6 sm:p-7 flex flex-col justify-between border-b sm:border-b-0 sm:border-r lg:border-r-0 lg:border-b border-oirie-line">
+                            <div>
+                                <div class="text-[46px] sm:text-[52px] font-bold tracking-[-0.035em] leading-none text-oirie-ink">
+                                    0%
+                                </div>
+                                <div class="mt-2 inline-block px-2 py-0.5 bg-oirie-lime text-oirie-ink text-[11px] font-bold uppercase tracking-[0.08em]">
+                                    HALUCINATIONS
+                                </div>
+                            </div>
+                            <div class="text-[10px] font-semibold uppercase tracking-[0.06em] text-oirie-muted mt-6 text-right">
+                                DETERMINISTIC COVERAGE
+                            </div>
+                        </div>
+
+                        <div class="bg-oirie-ink text-white p-6 sm:p-7 flex flex-col justify-between">
+                            <div>
+                                <div class="text-[28px] sm:text-[32px] font-normal tracking-[-0.025em] leading-[1.08] text-white">
+                                    SHA-256 VERIFIED
+                                </div>
+                                <div class="mt-3 font-mono text-[10px] leading-[1.7] break-all text-white/50">
+                                    4c5c0db1d26610115762220df94a7a3586787d70d8a69df3a1a87ce84737c1b0
+                                </div>
+                            </div>
+                            <div class="text-[10px] font-semibold uppercase tracking-[0.06em] text-white/70 mt-6 text-right">
+                                FASTER AUDIT CYCLES
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="w-full border-t border-oirie-line bg-oirie-bg px-4 sm:px-8 py-4 text-xs text-oirie-muted">
+        <div class="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-oirie-ink">Rock Bench</span>
+                <span><em>Reproducible testing. Objective results. Open evaluation.</em></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 bg-white border border-oirie-line text-[11px] font-medium text-oirie-ink">✦ Deterministic Ledger</span>
+                <span class="px-2.5 py-1 bg-white border border-oirie-line text-[11px] font-semibold text-oirie-ink">▲ Open Leaderboard</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            document.getElementById('toast-message').textContent = message;
+            container.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                container.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        function setMockTab(tabName) {
+            const tabs = ['intelligence', 'customers', 'agents', 'sources'];
+            tabs.forEach(t => {
+                const el = document.getElementById(`mock-tab-${t}`);
+                if (!el) return;
+                if (t === tabName) {
+                    el.className = "px-3 py-1.5 bg-oirie-ink text-white";
+                } else {
+                    el.className = "px-3 py-1.5 text-oirie-muted hover:text-oirie-ink";
+                }
+            });
+            showToast(`Viewing ${tabName} view`);
+        }
+
+        const prompts = [
+            {
+                q: "Which models pass multi-turn recall across 32k tokens?",
+                reply: "8 runs verified with deterministic match scores above 90%.",
+                detail: "Each output is checked against ground-truth assertions for exact recall and state consistency."
+            },
+            {
+                q: "How does Rock Bench verify memory consistency?",
+                reply: "By running deterministic comparisons against fixed reference states.",
+                detail: "Every test contributes to a growing record of measurable AI memory performance."
+            }
+        ];
+        let promptIdx = 0;
+
+        function cycleAskPrompt() {
+            promptIdx = (promptIdx + 1) % prompts.length;
+            document.getElementById('ask-user-text').textContent = prompts[promptIdx].q;
+            document.getElementById('ask-oirie-reply').textContent = prompts[promptIdx].reply;
+            document.getElementById('ask-oirie-detail').textContent = prompts[promptIdx].detail;
+        }
+
+        function selectAccountDetail(key) {
+            if (key === 'orbit') {
+                document.getElementById('detail-badge').textContent = "● Consistency Verifier";
+                document.getElementById('detail-account-name').textContent = "Orbit-7B";
+                document.getElementById('detail-headline').textContent = "Consistency drifted across later turns.";
+                document.getElementById('detail-sub').textContent = "Orbit-7B contradicted an earlier state assertion at turn 18.";
+                document.getElementById('detail-initial').textContent = "O";
+                document.getElementById('detail-entity').textContent = "Orbit-7B";
+                document.getElementById('detail-status').textContent = "Drift Flag";
+                document.getElementById('metric-1-val').textContent = "71.4%";
+                document.getElementById('metric-1-lbl').textContent = "Exact recall";
+                document.getElementById('metric-2-val').textContent = "22 / 32";
+                document.getElementById('metric-2-lbl').textContent = "State checks";
+                document.getElementById('metric-3-val').textContent = "-18.2%";
+                document.getElementById('metric-3-lbl').textContent = "Consistency delta";
+                document.getElementById('detail-why').textContent = "Deterministic comparison caught an unverified overwrite of a prior constraint under long-context load.";
+            } else if (key === 'notion') {
+                document.getElementById('detail-badge').textContent = "✦ Recall Verifier";
+                document.getElementById('detail-account-name').textContent = "ScribeLong-32k";
+                document.getElementById('detail-headline').textContent = "Strong multi-hop recall across sessions.";
+                document.getElementById('detail-sub').textContent = "ScribeLong-32k maintained exact entity bindings up to 32k tokens.";
+                document.getElementById('detail-initial').textContent = "S";
+                document.getElementById('detail-entity').textContent = "ScribeLong-32k";
+                document.getElementById('detail-status').textContent = "Verified";
+                document.getElementById('metric-1-val').textContent = "89.5%";
+                document.getElementById('metric-1-lbl').textContent = "Exact recall";
+                document.getElementById('metric-2-val').textContent = "30 / 32";
+                document.getElementById('metric-2-lbl').textContent = "State checks";
+                document.getElementById('metric-3-val').textContent = "1.1%";
+                document.getElementById('metric-3-lbl').textContent = "Drift delta";
+                document.getElementById('detail-why').textContent = "Verified deterministically across repeated test seeds with minor formatting variance on two edge cases.";
+            } else {
+                document.getElementById('detail-badge').textContent = "✦ Deterministic Verifier";
+                document.getElementById('detail-account-name').textContent = "RB-Core 4.2";
+                document.getElementById('detail-headline').textContent = "Exact recall. Deterministic proof.";
+                document.getElementById('detail-sub').textContent = "RB-Core 4.2 passed all multi-session memory assertions.";
+                document.getElementById('detail-initial').textContent = "R";
+                document.getElementById('detail-entity').textContent = "RB-Core 4.2";
+                document.getElementById('detail-status').textContent = "Verified";
+                document.getElementById('metric-1-val').textContent = "94.2%";
+                document.getElementById('metric-1-lbl').textContent = "Exact recall";
+                document.getElementById('metric-2-val').textContent = "32 / 32";
+                document.getElementById('metric-2-lbl').textContent = "State checks";
+                document.getElementById('metric-3-val').textContent = "0.00%";
+                document.getElementById('metric-3-lbl').textContent = "Drift delta";
+                document.getElementById('detail-why').textContent = "Every recalled key, timestamp, and constraint matched the expected reference state across repeated seeds.";
+            }
+        }
+
+        function filterInbox(mode) {
+            ['for-you', 'all', 'saved'].forEach(m => {
+                const btn = document.getElementById(`inbox-filter-${m}`);
+                if (!btn) return;
+                if (m === mode) {
+                    btn.className = "font-semibold text-oirie-forestDark border-b-2 border-oirie-forest pb-2 -mb-[9px]";
+                } else {
+                    btn.className = "text-oirie-muted hover:text-oirie-ink";
+                }
+            });
+        }
+
+        function updateProblemScrollHighlight() {
+            const el = document.getElementById('problem-statement');
+            if (!el) return;
+            if (!el.dataset.wrapped) {
+                const words = el.textContent.trim().split(/\s+/);
+                el.innerHTML = words.map(w => `<span class="rb-word transition-colors duration-150">${w}</span>`).join(' ');
+                el.dataset.wrapped = '1';
+            }
+            const spans = el.querySelectorAll('.rb-word');
+            const rect = el.getBoundingClientRect();
+            const vh = window.innerHeight || 800;
+            const progress = Math.min(1, Math.max(0.22, (vh * 0.78 - rect.top) / Math.max(240, rect.height + vh * 0.35)));
+            const activeCount = Math.floor(progress * spans.length);
+            spans.forEach((span, idx) => {
+                if (idx < activeCount) {
+                    span.classList.add('text-oirie-ink');
+                } else {
+                    span.classList.remove('text-oirie-ink');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', updateProblemScrollHighlight, { passive: true });
+
+        let probeCounterStarted = false;
+        let probeCounterRafId = null;
+
+        // Smoothly eases the counter up to 9,127,391 once it scrolls into view
+        function runProbeCounterAnimation() {
+            const counterEl = document.getElementById('memory-probe-counter');
+            if (!counterEl || probeCounterStarted) return;
+            probeCounterStarted = true;
+
+            const target = parseInt(counterEl.getAttribute('data-target') || '5321232', 10);
+            const duration = 1600;
+            const startTime = performance.now();
+
+            function renderCount(val) {
+                counterEl.textContent = val.toLocaleString('en-US');
+            }
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, Math.max(0, elapsed / duration));
+                // Quartic ease-out for crisp deceleration near 9,127,391
+                const eased = 1 - Math.pow(1 - progress, 4);
+                renderCount(Math.round(eased * target));
+
+                if (progress < 1) {
+                    probeCounterRafId = requestAnimationFrame(step);
+                } else {
+                    probeCounterRafId = null;
+                    renderCount(target);
+                }
+            }
+
+            renderCount(0);
+            probeCounterRafId = requestAnimationFrame(step);
+        }
+
+        function checkProbeCounterVisibility() {
+            const counterEl = document.getElementById('memory-probe-counter');
+            if (!counterEl || probeCounterStarted) return;
+            const rect = counterEl.getBoundingClientRect();
+            const vh = window.innerHeight || 800;
+            if (rect.top < vh * 0.92 && rect.bottom > 0) {
+                runProbeCounterAnimation();
+            }
+        }
+
+        window.addEventListener('scroll', checkProbeCounterVisibility, { passive: true });
+        window.addEventListener('resize', checkProbeCounterVisibility, { passive: true });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateProblemScrollHighlight();
+            checkProbeCounterVisibility();
+        });
+    </script>
+</body>
+</html>

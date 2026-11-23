@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Started — Rock Bench</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Newsreader (Editorial Serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Newsreader', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        oirie: {
+                            bg: '#F4F5ED',
+                            panel: '#F8F9F2',
+                            surface: '#FFFFFF',
+                            ink: '#121511',
+                            muted: '#5C6358',
+                            line: '#DCE0D1',
+                            lime: '#B9F227',
+                            limeText: '#142600',
+                            forest: '#457622',
+                            forestDark: '#2E5215',
+                            sage: '#E8F2D6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-oirie-bg text-oirie-ink font-sans min-h-screen flex flex-col antialiased selection:bg-oirie-lime selection:text-oirie-ink">
+
+    <!-- Top Structural Grid Navigation Bar -->
+    <header class="w-full border-b border-oirie-line bg-oirie-bg/95 backdrop-blur-sm sticky top-0 z-40">
+        <div class="max-w-[1280px] mx-auto flex items-center justify-between h-14">
+
+            <!-- Brand Logo (Four-point star + Rock Bench) -->
+            <a href="index.html" class="px-4 sm:px-6 h-full flex items-center gap-2 focus:outline-none group">
+                <svg class="w-4 h-4 text-oirie-ink transition-transform duration-300 group-hover:rotate-45" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+                </svg>
+                <span class="font-sans font-bold text-[21px] tracking-[-0.04em] text-oirie-ink">Rock Bench</span>
+            </a>
+
+            <!-- Right Structural Nav Cells (Home | Dashboard | Get Started) -->
+            <div class="hidden md:flex items-center h-full border-l border-oirie-line">
+                <a href="index.html" data-nav="home" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink hover:bg-black/[0.03] transition-colors flex items-center">
+                    Home
+                </a>
+                <a href="dashboard.html" data-nav="account" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink border-l border-oirie-line hover:bg-black/[0.03] transition-colors flex items-center">
+                    Dashboard
+                </a>
+                <a href="signup.html" data-nav="signup" class="h-full px-5 text-[13px] font-medium bg-oirie-ink text-white hover:bg-[#262c24] transition-colors flex items-center">
+                    Get Started
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button onclick="toggleMobileMenu()" class="md:hidden px-4 h-full flex items-center justify-center text-oirie-ink border-l border-oirie-line" aria-label="Toggle Menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-oirie-line bg-oirie-bg divide-y divide-oirie-line">
+            <a href="index.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Home</a>
+            <a href="dashboard.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Dashboard</a>
+            <a href="tool.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Run a Benchmark</a>
+            <a href="leaderboard.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Explore the Leaderboard</a>
+            <a href="signup.html" class="block w-full text-left px-5 py-3 text-sm font-semibold bg-oirie-ink text-white">Get Started</a>
+        </div>
+    </header>
+
+    <!-- Custom Toast Notification Banner -->
+    <div id="toast-container" class="fixed bottom-16 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-oirie-ink text-white px-4 py-2.5 text-xs font-medium flex items-center gap-2.5 border border-white/15 shadow-lg">
+            <span class="w-2 h-2 bg-oirie-lime inline-block"></span>
+            <span id="toast-message">Action completed</span>
+        </div>
+    </div>
+
+    <!-- Main Content: Sign Up / Get Started -->
+    <main class="flex-grow w-full">
+        <section class="max-w-[1280px] mx-auto px-4 sm:px-8 py-14">
+            <div class="max-w-md mx-auto bg-white border border-oirie-line p-8">
+                <div class="flex items-center gap-2 mb-4">
+                    <svg class="w-4 h-4 text-oirie-ink" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+                    </svg>
+                    <span class="font-bold text-lg tracking-tight">Rock Bench</span>
+                </div>
+                <h1 class="font-serif text-3xl text-oirie-ink mb-1">Create an evaluator profile.</h1>
+                <p class="text-xs text-oirie-muted mb-6">Run standardized tests and publish verified memory scores to the open public leaderboard.</p>
+                <form id="signup-form" class="space-y-4">
+                    <div>
+                        <label for="signup-name" class="block text-xs font-medium text-oirie-ink mb-1">Full Name</label>
+                        <input id="signup-name" type="text" required placeholder="Jordan Lee" class="w-full px-3.5 py-2.5 bg-oirie-bg border border-oirie-line text-sm focus:outline-none focus:border-oirie-ink">
+                    </div>
+                    <div>
+                        <label for="signup-email" class="block text-xs font-medium text-oirie-ink mb-1">Work Email</label>
+                        <input id="signup-email" type="email" required placeholder="jordan.lee@rockbench.com" class="w-full px-3.5 py-2.5 bg-oirie-bg border border-oirie-line text-sm focus:outline-none focus:border-oirie-ink">
+                    </div>
+                    <div>
+                        <label for="signup-password" class="block text-xs font-medium text-oirie-ink mb-1">Password</label>
+                        <input id="signup-password" type="password" required minlength="8" placeholder="At least 8 characters" class="w-full px-3.5 py-2.5 bg-oirie-bg border border-oirie-line text-sm focus:outline-none focus:border-oirie-ink">
+                    </div>
+                    <div>
+                        <label for="signup-confirm" class="block text-xs font-medium text-oirie-ink mb-1">Confirm Password</label>
+                        <input id="signup-confirm" type="password" required minlength="8" placeholder="Repeat your password" class="w-full px-3.5 py-2.5 bg-oirie-bg border border-oirie-line text-sm focus:outline-none focus:border-oirie-ink">
+                    </div>
+                    <p id="signup-error" class="hidden text-xs font-semibold text-red-700"></p>
+                    <button type="submit" class="w-full py-2.5 bg-oirie-ink text-white text-xs font-semibold hover:bg-[#252b23] transition-colors">
+                        Create Profile
+                    </button>
+                </form>
+
+                <p class="text-xs text-oirie-muted mt-5">
+                    Already have an account?
+                    <a href="signin.html" class="font-semibold text-oirie-forestDark hover:underline">Sign in</a>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="w-full border-t border-oirie-line bg-oirie-bg px-4 sm:px-8 py-4 text-xs text-oirie-muted">
+        <div class="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-oirie-ink">Rock Bench</span>
+                <span>— <em>Reproducible testing. Objective results. Open evaluation.</em></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 bg-white border border-oirie-line text-[11px] font-medium text-oirie-ink">✦ Deterministic Ledger</span>
+                <span class="px-2.5 py-1 bg-white border border-oirie-line text-[11px] font-semibold text-oirie-ink">▲ Open Leaderboard</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        const RB_USER_KEY = 'rb_user';
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            document.getElementById('toast-message').textContent = message;
+            container.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                container.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        function rbSetUser(user) {
+            localStorage.setItem(RB_USER_KEY, JSON.stringify(user));
+        }
+
+        document.getElementById('signup-form').addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value;
+            const confirm = document.getElementById('signup-confirm').value;
+            const errorEl = document.getElementById('signup-error');
+
+            if (password !== confirm) {
+                errorEl.textContent = 'Passwords do not match.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            errorEl.classList.add('hidden');
+            rbSetUser({ name: name, email: email, since: new Date().toISOString() });
+            showToast('Evaluator profile created');
+            setTimeout(() => {
+                window.location.href = 'dashboard.html';
+            }, 700);
+        });
+    </script>
+</body>
+</html>

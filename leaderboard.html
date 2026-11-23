@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard — Rock Bench</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Newsreader (Editorial Serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Newsreader', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        oirie: {
+                            bg: '#F4F5ED',
+                            panel: '#F8F9F2',
+                            surface: '#FFFFFF',
+                            ink: '#121511',
+                            muted: '#5C6358',
+                            line: '#DCE0D1',
+                            lime: '#B9F227',
+                            limeText: '#142600',
+                            forest: '#457622',
+                            forestDark: '#2E5215',
+                            sage: '#E8F2D6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-oirie-bg text-oirie-ink font-sans min-h-screen flex flex-col antialiased selection:bg-oirie-lime selection:text-oirie-ink">
+
+    <!-- Top Structural Grid Navigation Bar -->
+    <header class="w-full border-b border-oirie-line bg-oirie-bg/95 backdrop-blur-sm sticky top-0 z-40">
+        <div class="max-w-[1280px] mx-auto flex items-center justify-between h-14">
+
+            <!-- Brand Logo (Four-point star + Rock Bench) -->
+            <a href="index.html" class="px-4 sm:px-6 h-full flex items-center gap-2 focus:outline-none group">
+                <svg class="w-4 h-4 text-oirie-ink transition-transform duration-300 group-hover:rotate-45" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+                </svg>
+                <span class="font-sans font-bold text-[21px] tracking-[-0.04em] text-oirie-ink">Rock Bench</span>
+            </a>
+
+            <!-- Right Structural Nav Cells (Home | Get Started) -->
+            <div class="hidden md:flex items-center h-full border-l border-oirie-line">
+                <a href="index.html" data-nav="home" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink hover:bg-black/[0.03] transition-colors flex items-center">
+                    Home
+                </a>
+                <a href="dashboard.html" data-nav="account" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink border-l border-oirie-line hover:bg-black/[0.03] transition-colors flex items-center">
+                    Dashboard
+                </a>
+                <a href="signup.html" data-nav="signup" class="h-full px-5 text-[13px] font-medium bg-oirie-ink text-white hover:bg-[#262c24] transition-colors flex items-center">
+                    Get Started
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button onclick="toggleMobileMenu()" class="md:hidden px-4 h-full flex items-center justify-center text-oirie-ink border-l border-oirie-line" aria-label="Toggle Menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-oirie-line bg-oirie-bg divide-y divide-oirie-line">
+            <a href="index.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Home</a>
+            <a href="dashboard.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Dashboard</a>
+            <a href="tool.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Run a Benchmark</a>
+            <a href="leaderboard.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Explore the Leaderboard</a>
+            <a href="signup.html" class="block w-full text-left px-5 py-3 text-sm font-semibold bg-oirie-ink text-white">Get Started</a>
+        </div>
+    </header>
+
+    <!-- Custom Toast Notification Banner -->
+    <div id="toast-container" class="fixed bottom-16 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-oirie-ink text-white px-4 py-2.5 text-xs font-medium flex items-center gap-2.5 border border-white/15 shadow-lg">
+            <span class="w-2 h-2 bg-oirie-lime inline-block"></span>
+            <span id="toast-message">Action completed</span>
+        </div>
+    </div>
+
+    <!-- Main Content: Public Memory Leaderboard -->
+    <main class="flex-grow w-full">
+        <section class="max-w-[1280px] mx-auto px-4 sm:px-8 py-12">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-8 border-b border-oirie-line">
+                <div>
+                    <h1 class="font-serif text-4xl text-oirie-ink">Public Memory Leaderboard</h1>
+                    <p class="text-xs text-oirie-muted mt-1">Every test contributes to a growing record of measurable AI memory performance. · <em>Reproducible testing. Objective results. Open evaluation.</em></p>
+                </div>
+                <a href="tool.html" class="self-start sm:self-auto px-4 py-2.5 bg-oirie-ink text-white text-xs font-medium flex items-center gap-2">
+                    <span>Run a Benchmark</span>
+                    <span class="bg-oirie-lime text-oirie-ink px-1.5 py-0.5 font-bold">↗</span>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 border border-oirie-line bg-white mb-8">
+                <div class="p-6 border-b sm:border-b-0 sm:border-r border-oirie-line">
+                    <div class="text-xs text-oirie-muted">Top Recall Score</div>
+                    <div class="font-serif text-4xl text-oirie-ink mt-1">94.2%</div>
+                    <div class="text-[11px] text-oirie-forestDark font-medium mt-1">RB-Core 4.2 · Deterministic pass</div>
+                </div>
+                <div class="p-6 border-b sm:border-b-0 sm:border-r border-oirie-line">
+                    <div class="text-xs text-oirie-muted">Drift Flags Logged</div>
+                    <div class="font-serif text-4xl text-oirie-ink mt-1">3</div>
+                    <div class="text-[11px] text-oirie-muted mt-1">Verified across fixed seeds</div>
+                </div>
+                <div class="p-6">
+                    <div class="text-xs text-oirie-muted">Standardized Suites</div>
+                    <div class="font-serif text-4xl text-oirie-ink mt-1">14</div>
+                    <div class="text-[11px] text-oirie-forestDark font-medium mt-1">Memory, recall & consistency</div>
+                </div>
+            </div>
+
+            <div class="border border-oirie-line bg-white">
+                <div class="px-5 py-3.5 border-b border-oirie-line flex items-center justify-between bg-[#FAFBF6]">
+                    <span class="text-xs font-semibold text-oirie-ink">Verified Benchmark Records</span>
+                    <span class="text-[11px] text-oirie-muted">Deterministic comparison</span>
+                </div>
+                <div id="dashboard-feed" class="divide-y divide-oirie-line">
+                    <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-oirie-sage/35">
+                        <div>
+                            <div class="text-xs font-semibold text-oirie-forestDark">✦ Verified Pass · RB-Core 4.2 (94.2%)</div>
+                            <p class="text-sm text-oirie-ink mt-0.5">Exact recall across 32/32 multi-session memory assertions with deterministic checksum verification.</p>
+                        </div>
+                        <span class="text-[11px] text-oirie-muted">Just now</span>
+                    </div>
+                    <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-semibold text-oirie-ink">● Consistency Delta · Orbit-7B (71.4%)</div>
+                            <p class="text-sm text-oirie-muted mt-0.5">Reproduced memory contradiction at turn 18 across deterministic seed runs.</p>
+                        </div>
+                        <span class="text-[11px] text-oirie-muted">12 min ago</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="w-full border-t border-oirie-line bg-oirie-bg px-4 sm:px-8 py-4 text-xs text-oirie-muted">
+        <div class="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-oirie-ink">Rock Bench</span>
+                <span>— <em>Reproducible testing. Objective results. Open evaluation.</em></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 bg-white border border-oirie-line text-[11px] font-medium text-oirie-ink">✦ Deterministic Ledger</span>
+                <span class="px-2.5 py-1 bg-white border border-oirie-line text-[11px] font-semibold text-oirie-ink">▲ Open Leaderboard</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            document.getElementById('toast-message').textContent = message;
+            container.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                container.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        // Pick up a run published from tool.html and prepend it to the feed.
+        window.addEventListener('DOMContentLoaded', () => {
+            let raw = null;
+            try {
+                raw = sessionStorage.getItem('rb_pending_run');
+            } catch (error) {
+                return;
+            }
+            if (!raw) return;
+
+            try {
+                const run = JSON.parse(raw);
+                const feed = document.getElementById('dashboard-feed');
+                if (feed && run && run.theme && run.snippet) {
+                    const item = document.createElement('div');
+                    item.className = "p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-oirie-sage/45";
+                    item.innerHTML = `
+                        <div>
+                            <div class="text-xs font-semibold text-oirie-forestDark">✦ ${run.theme}</div>
+                            <p class="text-sm text-oirie-ink mt-0.5"></p>
+                        </div>
+                        <span class="text-[11px] text-oirie-muted">Just now</span>
+                    `;
+                    // Set text via textContent to avoid injecting raw HTML.
+                    item.querySelector('p').textContent = run.snippet;
+                    feed.prepend(item);
+                    showToast("Published to Public Leaderboard");
+                }
+            } catch (error) {
+                console.error("Could not restore published run:", error);
+            } finally {
+                sessionStorage.removeItem('rb_pending_run');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Rock Bench</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Newsreader (Editorial Serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Newsreader', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        oirie: {
+                            bg: '#F4F5ED',
+                            panel: '#F8F9F2',
+                            surface: '#FFFFFF',
+                            ink: '#121511',
+                            muted: '#5C6358',
+                            line: '#DCE0D1',
+                            lime: '#B9F227',
+                            limeText: '#142600',
+                            forest: '#457622',
+                            forestDark: '#2E5215',
+                            sage: '#E8F2D6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-oirie-bg text-oirie-ink font-sans min-h-screen flex flex-col antialiased selection:bg-oirie-lime selection:text-oirie-ink">
+
+    <!-- Top Structural Grid Navigation Bar -->
+    <header class="w-full border-b border-oirie-line bg-oirie-bg/95 backdrop-blur-sm sticky top-0 z-40">
+        <div class="max-w-[1280px] mx-auto flex items-center justify-between h-14">
+
+            <!-- Brand Logo (Four-point star + Rock Bench) -->
+            <a href="index.html" class="px-4 sm:px-6 h-full flex items-center gap-2 focus:outline-none group">
+                <svg class="w-4 h-4 text-oirie-ink transition-transform duration-300 group-hover:rotate-45" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+                </svg>
+                <span class="font-sans font-bold text-[21px] tracking-[-0.04em] text-oirie-ink">Rock Bench</span>
+            </a>
+
+            <!-- Right Structural Nav Cells (Home | Dashboard | Get Started) -->
+            <div class="hidden md:flex items-center h-full border-l border-oirie-line">
+                <a href="index.html" data-nav="home" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink hover:bg-black/[0.03] transition-colors flex items-center">
+                    Home
+                </a>
+                <a href="dashboard.html" data-nav="account" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink border-l border-oirie-line hover:bg-black/[0.03] transition-colors flex items-center bg-black/[0.05] font-semibold">
+                    Dashboard
+                </a>
+                <a href="signup.html" data-nav="signup" class="h-full px-5 text-[13px] font-medium bg-oirie-ink text-white hover:bg-[#262c24] transition-colors flex items-center">
+                    Get Started
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button onclick="toggleMobileMenu()" class="md:hidden px-4 h-full flex items-center justify-center text-oirie-ink border-l border-oirie-line" aria-label="Toggle Menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-oirie-line bg-oirie-bg divide-y divide-oirie-line">
+            <a href="index.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Home</a>
+            <a href="dashboard.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Dashboard</a>
+            <a href="tool.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Run a Benchmark</a>
+            <a href="leaderboard.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Explore the Leaderboard</a>
+            <a href="signup.html" class="block w-full text-left px-5 py-3 text-sm font-semibold bg-oirie-ink text-white">Get Started</a>
+        </div>
+    </header>
+
+    <!-- Custom Toast Notification Banner -->
+    <div id="toast-container" class="fixed bottom-16 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-oirie-ink text-white px-4 py-2.5 text-xs font-medium flex items-center gap-2.5 border border-white/15 shadow-lg">
+            <span class="w-2 h-2 bg-oirie-lime inline-block"></span>
+            <span id="toast-message">Action completed</span>
+        </div>
+    </div>
+
+    <!-- Main Content: Evaluator Profile -->
+    <main class="flex-grow w-full">
+        <section class="max-w-[1280px] mx-auto px-4 sm:px-8 py-12">
+
+            <!-- Signed-out state -->
+            <div id="signed-out" class="hidden max-w-lg mx-auto border border-oirie-line bg-white p-8 sm:p-10 text-center">
+                <div class="inline-block px-2 py-0.5 bg-oirie-sage text-oirie-forestDark text-xs font-semibold mb-4">No Active Session</div>
+                <h1 class="font-serif text-4xl text-oirie-ink mb-3">You're not signed in.</h1>
+                <p class="text-sm text-oirie-muted mb-6">Sign in to see your benchmark record. Every run you execute is logged to your profile automatically.</p>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <a href="signin.html" class="inline-block px-4 py-2.5 bg-oirie-ink text-white text-xs font-medium">Sign In</a>
+                    <a href="signup.html" class="inline-block px-4 py-2.5 border border-oirie-line text-xs font-medium text-oirie-ink hover:bg-oirie-bg">Create a Profile</a>
+                </div>
+            </div>
+
+            <!-- Signed-in state -->
+            <div id="signed-in" class="hidden">
+
+                <!-- Profile header card -->
+                <div class="border border-oirie-line bg-white">
+                    <div class="px-5 sm:px-7 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-oirie-line">
+                        <div class="flex items-center gap-4">
+                            <span id="profile-initial" class="w-12 h-12 bg-oirie-ink text-white text-lg font-bold flex items-center justify-center">J</span>
+                            <div>
+                                <h1 id="profile-name" class="font-serif text-3xl text-oirie-ink leading-tight">Jordan Lee</h1>
+                                <p class="text-xs text-oirie-muted mt-0.5"><span id="profile-email">jordan.lee@rockbench.com</span> · Evaluator since <span id="profile-since">—</span></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <a href="tool.html" class="px-4 py-2.5 bg-oirie-ink text-white text-xs font-medium flex items-center gap-2">
+                                <span>Run a Benchmark</span>
+                                <span class="bg-oirie-lime text-oirie-ink px-1.5 py-0.5 font-bold">↗</span>
+                            </a>
+                            <a href="logout.html" class="px-4 py-2.5 border border-oirie-line text-xs font-medium text-oirie-ink hover:bg-oirie-bg">Sign Out</a>
+                        </div>
+                    </div>
+
+                    <!-- Record stats -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 divide-x divide-oirie-line divide-y sm:divide-y-0">
+                        <div class="p-5">
+                            <div class="text-xs text-oirie-muted">Total Runs</div>
+                            <div id="stat-total" class="font-serif text-4xl text-oirie-ink mt-1">0</div>
+                        </div>
+                        <div class="p-5">
+                            <div class="text-xs text-oirie-muted">Verified Passes</div>
+                            <div id="stat-pass" class="font-serif text-4xl text-oirie-ink mt-1">0</div>
+                        </div>
+                        <div class="p-5">
+                            <div class="text-xs text-oirie-muted">Mismatches</div>
+                            <div id="stat-fail" class="font-serif text-4xl text-oirie-ink mt-1">0</div>
+                        </div>
+                        <div class="p-5">
+                            <div class="text-xs text-oirie-muted">Under Dispute</div>
+                            <div id="stat-disputed" class="font-serif text-4xl text-oirie-ink mt-1">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Run history -->
+                <div class="mt-8 border border-oirie-line bg-white">
+                    <div class="px-5 py-3.5 border-b border-oirie-line flex items-center justify-between bg-[#FAFBF6]">
+                        <span class="text-xs font-semibold text-oirie-ink">Your Benchmark Record</span>
+                        <span class="text-[11px] text-oirie-muted">Every run is logged automatically · Deterministic comparison</span>
+                    </div>
+                    <div id="run-feed" class="divide-y divide-oirie-line"></div>
+                    <div id="run-empty" class="hidden px-5 py-14 text-center">
+                        <div class="text-[11px] font-mono tracking-[0.14em] uppercase text-oirie-ink/60 mb-3">[*] NO RUNS ON RECORD</div>
+                        <p class="text-sm text-oirie-muted mb-5">Nothing on your record yet. Run your first standardized memory test.</p>
+                        <a href="tool.html" class="inline-block px-4 py-2.5 bg-oirie-ink text-white text-xs font-medium">Run a Benchmark</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="w-full border-t border-oirie-line bg-oirie-bg px-4 sm:px-8 py-4 text-xs text-oirie-muted">
+        <div class="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-oirie-ink">Rock Bench</span>
+                <span>— <em>Reproducible testing. Objective results. Open evaluation.</em></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 bg-white border border-oirie-line text-[11px] font-medium text-oirie-ink">✦ Deterministic Ledger</span>
+                <span class="px-2.5 py-1 bg-white border border-oirie-line text-[11px] font-semibold text-oirie-ink">▲ Open Leaderboard</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        const RB_USER_KEY = 'rb_user';
+        const RB_RUNS_KEY = 'rb_runs';
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            document.getElementById('toast-message').textContent = message;
+            container.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                container.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        function rbGetUser() {
+            try {
+                const raw = localStorage.getItem(RB_USER_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function rbGetRuns() {
+            try {
+                return JSON.parse(localStorage.getItem(RB_RUNS_KEY)) || [];
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function rbSaveRuns(runs) {
+            localStorage.setItem(RB_RUNS_KEY, JSON.stringify(runs));
+        }
+
+        function rbEscape(s) {
+            return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function rbFormatDate(iso) {
+            const d = new Date(iso);
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function rbFormatDateTime(iso) {
+            const d = new Date(iso);
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) +
+                ' · ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+        }
+
+        function rbFormatBytes(bytes) {
+            if (bytes > 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+            return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+        }
+
+        /* ---------- Certificate document ---------- */
+
+        function rbCertificateHtml(run, user) {
+            const statusBlock = run.disputed
+                ? `<div class="status disputed">▲ DISPUTED — UNDER REVIEW</div>
+                   <p class="note"><strong>Dispute filed:</strong> ${rbFormatDateTime(run.disputedAt)} — ${rbEscape(run.disputeReason || 'No reason provided')}</p>`
+                : `<div class="status verified">✦ VERIFIED</div>`;
+
+            const verdictBlock = run.verdict === 'pass'
+                ? `<div class="verdict pass">PASS — 100% VERBATIM MATCH</div>
+                   <p class="note">Expected and actual outputs are byte-for-byte identical.</p>`
+                : `<div class="verdict fail">FAIL — VERBATIM MISMATCH</div>
+                   <p class="note">${run.totalDiffs.toLocaleString()} character difference(s) detected. First difference at 0-indexed position ${run.firstDiff}.</p>`;
+
+            const evidence = [];
+            if (run.screenshots && run.screenshots.length) {
+                evidence.push(`<p class="evline"><strong>Screenshots (${run.screenshots.length}):</strong> ${run.screenshots.map(s => rbEscape(s.name)).join(', ')}</p>`);
+            }
+            if (run.youtube) {
+                evidence.push(`<p class="evline"><strong>Run recording:</strong> <a href="${rbEscape(run.youtube)}">${rbEscape(run.youtube)}</a></p>`);
+            }
+
+            return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rock Bench Certificate · ${rbEscape(run.id)}</title>
+<style>
+    body { margin: 0; background: #ECEDE5; font-family: Georgia, 'Times New Roman', serif; color: #121511; padding: 32px 16px; }
+    .cert { max-width: 760px; margin: 0 auto; background: #FFFFFF; border: 1px solid #121511; padding: 48px 52px; }
+    .cert-inner { border: 1px solid #DCE0D1; padding: 36px 40px; }
+    .brand { font-family: Arial, sans-serif; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: bold; }
+    .brand span { color: #457622; }
+    h1 { font-size: 30px; font-weight: normal; margin: 18px 0 4px; }
+    .cid { font-family: 'Courier New', monospace; font-size: 11px; color: #5C6358; margin-bottom: 26px; }
+    .verdict { font-family: Arial, sans-serif; font-size: 19px; font-weight: bold; padding: 14px 18px; margin: 10px 0 6px; }
+    .verdict.pass { background: #E8F2D6; color: #2E5215; border: 1px solid #C9DCAC; }
+    .verdict.fail { background: #F9E2E0; color: #8C1D18; border: 1px solid #E5B8B4; }
+    .status { display: inline-block; font-family: Arial, sans-serif; font-size: 11px; font-weight: bold; letter-spacing: 0.1em; padding: 5px 12px; margin-top: 14px; }
+    .status.verified { background: #B9F227; color: #142600; }
+    .status.disputed { background: #F5E9C8; color: #7A5A10; border: 1px solid #E2CE93; }
+    .note { font-size: 13px; color: #5C6358; margin: 6px 0 0; line-height: 1.5; }
+    h2 { font-family: Arial, sans-serif; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #5C6358; border-bottom: 1px solid #DCE0D1; padding-bottom: 6px; margin: 30px 0 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    td { padding: 5px 0; vertical-align: top; }
+    td.k { color: #5C6358; width: 200px; }
+    td.v { font-family: 'Courier New', monospace; font-size: 12px; word-break: break-all; }
+    .evline { font-size: 13px; margin: 4px 0; line-height: 1.5; word-break: break-all; }
+    .foot { margin-top: 34px; border-top: 1px solid #DCE0D1; padding-top: 14px; font-size: 11px; color: #5C6358; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    @media print { body { background: #FFFFFF; padding: 0; } .cert { border: none; max-width: none; } }
+</style>
+</head>
+<body>
+<div class="cert"><div class="cert-inner">
+    <div class="brand">✦ ROCK <span>BENCH</span></div>
+    <h1>Certificate of Deterministic Verification</h1>
+    <div class="cid">Certificate ID ${rbEscape(run.id)} · Issued ${rbFormatDateTime(run.createdAtISO)} (local time)</div>
+
+    ${verdictBlock}
+    ${statusBlock}
+
+    <h2>Evaluator</h2>
+    <table>
+        <tr><td class="k">Name</td><td class="v">${rbEscape(user.name)}</td></tr>
+        <tr><td class="k">Email</td><td class="v">${rbEscape(user.email)}</td></tr>
+        <tr><td class="k">Model under test</td><td class="v">${rbEscape(run.model)}</td></tr>
+    </table>
+
+    <h2>Measurement</h2>
+    <table>
+        <tr><td class="k">Expected length</td><td class="v">${run.expectedLen.toLocaleString()} characters</td></tr>
+        <tr><td class="k">Actual length</td><td class="v">${run.actualLen.toLocaleString()} characters</td></tr>
+        <tr><td class="k">Differences</td><td class="v">${run.totalDiffs.toLocaleString()}</td></tr>
+        <tr><td class="k">First difference</td><td class="v">${run.firstDiff === null ? '— none —' : '0-indexed position ' + run.firstDiff + ' (1-indexed ' + (run.firstDiff + 1) + ')'}</td></tr>
+    </table>
+
+    <h2>Cryptographic Proof (SHA-256)</h2>
+    <table>
+        <tr><td class="k">Expected hash</td><td class="v">${rbEscape(run.expectedHash)}</td></tr>
+        <tr><td class="k">Actual hash</td><td class="v">${rbEscape(run.actualHash)}</td></tr>
+    </table>
+
+    <h2>Evidence</h2>
+    ${evidence.length ? evidence.join('') : '<p class="note">No evidence attachments recorded.</p>'}
+
+    <div class="foot">
+        <span>Deterministic byte-for-byte comparison · No AI judgment</span>
+        <span>Reproducible testing. Objective results. Open evaluation.</span>
+    </div>
+</div></div>
+</body>
+</html>`;
+        }
+
+        function rbDownloadCertificate(run, user) {
+            const blob = new Blob([rbCertificateHtml(run, user)], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rockbench-certificate-${run.id}.html`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+            showToast('Certificate downloaded');
+        }
+
+        /* ---------- Run rendering ---------- */
+
+        let currentUser = null;
+
+        function runCardHtml(run) {
+            const isPass = run.verdict === 'pass';
+            const badge = isPass
+                ? `<span class="text-xs font-semibold text-oirie-forestDark">✦ Verified Pass</span>`
+                : `<span class="text-xs font-semibold text-[#8C1D18]">● Verbatim Mismatch</span>`;
+
+            const statusBadge = run.disputed
+                ? `<span class="px-2 py-0.5 bg-[#F5E9C8] border border-[#E2CE93] text-[#7A5A10] text-[10px] font-bold uppercase tracking-wide">▲ Disputed — Under Review</span>`
+                : `<span class="px-2 py-0.5 bg-oirie-sage text-oirie-forestDark text-[10px] font-bold uppercase tracking-wide">Verified</span>`;
+
+            const shots = (run.screenshots || []).map(s =>
+                `<span class="px-2 py-1 bg-white border border-oirie-line text-[10px] font-medium text-oirie-ink" title="${rbEscape(s.name)}">🖼 ${rbEscape(s.name)} · ${rbFormatBytes(s.size)}</span>`
+            ).join('');
+
+            const yt = run.youtube
+                ? `<a href="${rbEscape(run.youtube)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 bg-white border border-oirie-line text-[10px] font-medium text-oirie-ink hover:border-oirie-ink/40">▶ Run recording ↗</a>`
+                : '';
+
+            const disputeForm = run.disputed ? '' : `
+                <div id="dispute-form-${run.id}" class="hidden mt-3 pt-3 border-t border-oirie-line">
+                    <label class="block text-[11px] font-semibold text-oirie-ink mb-1.5">Why are you disputing this run?</label>
+                    <textarea id="dispute-reason-${run.id}" rows="2" class="w-full bg-oirie-bg border border-oirie-line p-2.5 text-xs text-oirie-ink focus:outline-none focus:border-oirie-ink resize-none" placeholder="e.g. Attached the wrong model output by accident — will re-run."></textarea>
+                    <div class="flex items-center justify-end gap-3 mt-2">
+                        <button onclick="toggleDisputeForm('${run.id}', false)" class="text-[11px] font-medium text-oirie-muted hover:text-oirie-ink">Cancel</button>
+                        <button onclick="submitDispute('${run.id}')" class="px-3 py-1.5 bg-oirie-ink text-white text-[11px] font-semibold hover:bg-[#242a22]">Submit Dispute</button>
+                    </div>
+                </div>`;
+
+            const disputeReason = run.disputed && run.disputeReason
+                ? `<p class="text-[11px] text-[#7A5A10] mt-2">Dispute filed ${rbFormatDateTime(run.disputedAt)}: “${rbEscape(run.disputeReason)}”</p>`
+                : '';
+
+            const actions = run.disputed
+                ? `<span class="text-[11px] text-oirie-muted italic">Under review — disputed runs stay on record until resolved.</span>`
+                : `
+                    <button onclick="toggleDisputeForm('${run.id}', true)" class="text-[11px] font-medium text-oirie-muted hover:text-[#8C1D18]">⚑ Dispute</button>
+                `;
+
+            return `
+            <div class="p-5 ${run.disputed ? 'bg-[#FDFAF0]' : (isPass ? 'bg-oirie-sage/35' : '')}">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        ${badge}
+                        <span class="text-xs font-semibold text-oirie-ink">· ${rbEscape(run.model)}</span>
+                        ${statusBadge}
+                    </div>
+                    <span class="text-[11px] text-oirie-muted whitespace-nowrap">${rbFormatDateTime(run.createdAtISO)}</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1 mt-3 text-[11px]">
+                    <div><span class="text-oirie-muted">Expected:</span> <span class="font-mono">${run.expectedLen.toLocaleString()} chars</span></div>
+                    <div><span class="text-oirie-muted">Actual:</span> <span class="font-mono">${run.actualLen.toLocaleString()} chars</span></div>
+                    <div><span class="text-oirie-muted">Diffs:</span> <span class="font-mono">${run.totalDiffs.toLocaleString()}</span></div>
+                    <div><span class="text-oirie-muted">First diff:</span> <span class="font-mono">${run.firstDiff === null ? '—' : '@' + run.firstDiff}</span></div>
+                </div>
+
+                <p class="text-[11px] font-mono text-oirie-muted mt-2.5 break-all bg-oirie-bg/70 border border-oirie-line px-2.5 py-1.5">
+                    Expected ${rbEscape(run.expectedHash.slice(0, 24))}… · Actual ${rbEscape(run.actualHash.slice(0, 24))}…
+                </p>
+
+                <p class="text-xs text-oirie-ink mt-2.5 leading-relaxed">${rbEscape(run.snippet)}</p>
+
+                <div class="flex flex-wrap gap-1.5 mt-3">
+                    ${shots}
+                    ${yt}
+                </div>
+                ${disputeReason}
+
+                <div class="flex items-center justify-between gap-3 mt-3.5 pt-3 border-t border-oirie-line">
+                    <button onclick="downloadCert('${run.id}')" class="text-[11px] font-semibold text-oirie-forestDark hover:underline">↓ Download Certificate</button>
+                    <div class="flex items-center gap-4">
+                        ${actions}
+                    </div>
+                </div>
+                ${disputeForm}
+            </div>`;
+        }
+
+        function render() {
+            const user = rbGetUser();
+            currentUser = user;
+
+            document.getElementById('signed-out').classList.toggle('hidden', !!user);
+            document.getElementById('signed-in').classList.toggle('hidden', !user);
+            if (!user) return;
+
+            document.getElementById('profile-initial').textContent = (user.name || 'E').charAt(0).toUpperCase();
+            document.getElementById('profile-name').textContent = user.name || 'Evaluator';
+            document.getElementById('profile-email').textContent = user.email || '';
+            document.getElementById('profile-since').textContent = user.since ? rbFormatDate(user.since) : '—';
+
+            const runs = rbGetRuns();
+            document.getElementById('stat-total').textContent = runs.length;
+            document.getElementById('stat-pass').textContent = runs.filter(r => r.verdict === 'pass').length;
+            document.getElementById('stat-fail').textContent = runs.filter(r => r.verdict === 'fail').length;
+            document.getElementById('stat-disputed').textContent = runs.filter(r => r.disputed).length;
+
+            const feed = document.getElementById('run-feed');
+            feed.innerHTML = runs.map(runCardHtml).join('');
+            document.getElementById('run-empty').classList.toggle('hidden', runs.length > 0);
+        }
+
+        function findRun(id) {
+            return rbGetRuns().find(r => r.id === id);
+        }
+
+        function downloadCert(id) {
+            const run = findRun(id);
+            if (run && currentUser) rbDownloadCertificate(run, currentUser);
+        }
+
+        function toggleDisputeForm(id, show) {
+            const el = document.getElementById(`dispute-form-${id}`);
+            if (el) el.classList.toggle('hidden', !show);
+        }
+
+        function submitDispute(id) {
+            const runs = rbGetRuns();
+            const run = runs.find(r => r.id === id);
+            const reasonEl = document.getElementById(`dispute-reason-${id}`);
+            const reason = reasonEl ? reasonEl.value.trim() : '';
+            if (!reason) {
+                showToast('Add a short reason for the dispute.');
+                return;
+            }
+            run.disputed = true;
+            run.disputeReason = reason;
+            run.disputedAt = new Date().toISOString();
+            rbSaveRuns(runs);
+            render();
+            showToast('Dispute filed — run flagged for review');
+        }
+
+        window.addEventListener('DOMContentLoaded', render);
+    </script>
+</body>
+</html>

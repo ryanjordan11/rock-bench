@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Run a Benchmark — Rock Bench</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Newsreader (Editorial Serif) + JetBrains Mono for verification -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Newsreader', 'Georgia', 'serif'],
+                        mono: ['JetBrains Mono', 'Courier New', 'monospace'],
+                    },
+                    colors: {
+                        oirie: {
+                            bg: '#F4F5ED',
+                            panel: '#F8F9F2',
+                            surface: '#FFFFFF',
+                            ink: '#121511',
+                            muted: '#5C6358',
+                            line: '#DCE0D1',
+                            lime: '#B9F227',
+                            limeText: '#142600',
+                            forest: '#457622',
+                            forestDark: '#2E5215',
+                            sage: '#E8F2D6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .fail-bg { background: #F9E2E0; }
+        .fail-border { border-color: #E5B8B4; }
+        .fail-text { color: #8C1D18; }
+        .pass-bg { background: #E8F2D6; }
+        .pass-border { border-color: #C9DCAC; }
+        .pass-text { color: #2E5215; }
+    </style>
+</head>
+<body class="bg-oirie-bg text-oirie-ink font-sans min-h-screen flex flex-col antialiased selection:bg-oirie-lime selection:text-oirie-ink">
+
+    <!-- Top Structural Grid Navigation Bar -->
+    <header class="w-full border-b border-oirie-line bg-oirie-bg/95 backdrop-blur-sm sticky top-0 z-40">
+        <div class="max-w-[1280px] mx-auto flex items-center justify-between h-14">
+
+            <!-- Brand Logo (Four-point star + Rock Bench) -->
+            <a href="index.html" class="px-4 sm:px-6 h-full flex items-center gap-2 focus:outline-none group">
+                <svg class="w-4 h-4 text-oirie-ink transition-transform duration-300 group-hover:rotate-45" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+                </svg>
+                <span class="font-sans font-bold text-[21px] tracking-[-0.04em] text-oirie-ink">Rock Bench</span>
+            </a>
+
+            <!-- Right Structural Nav Cells (Home | Dashboard | Get Started) -->
+            <div class="hidden md:flex items-center h-full border-l border-oirie-line">
+                <a href="index.html" data-nav="home" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink hover:bg-black/[0.03] transition-colors flex items-center">
+                    Home
+                </a>
+                <a href="dashboard.html" data-nav="account" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink border-l border-oirie-line hover:bg-black/[0.03] transition-colors flex items-center">
+                    Dashboard
+                </a>
+                <a href="signup.html" data-nav="signup" class="h-full px-5 text-[13px] font-medium bg-oirie-ink text-white hover:bg-[#262c24] transition-colors flex items-center">
+                    Get Started
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button onclick="toggleMobileMenu()" class="md:hidden px-4 h-full flex items-center justify-center text-oirie-ink border-l border-oirie-line" aria-label="Toggle Menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-oirie-line bg-oirie-bg divide-y divide-oirie-line">
+            <a href="index.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Home</a>
+            <a href="dashboard.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Dashboard</a>
+            <a href="tool.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Run a Benchmark</a>
+            <a href="leaderboard.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Explore the Leaderboard</a>
+            <a href="signup.html" class="block w-full text-left px-5 py-3 text-sm font-semibold bg-oirie-ink text-white">Get Started</a>
+        </div>
+    </header>
+
+    <!-- Custom Toast Notification Banner -->
+    <div id="toast-container" class="fixed bottom-16 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-oirie-ink text-white px-4 py-2.5 text-xs font-medium flex items-center gap-2.5 border border-white/15 shadow-lg">
+            <span class="w-2 h-2 bg-oirie-lime inline-block"></span>
+            <span id="toast-message">Action completed</span>
+        </div>
+    </div>
+
+    <!-- Main Content: Deterministic Benchmark Tool -->
+    <main class="flex-grow w-full">
+        <section class="max-w-[1280px] mx-auto px-4 sm:px-8 py-12">
+
+            <!-- Title row -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b border-oirie-line">
+                <div>
+                    <span class="text-[11px] font-semibold uppercase tracking-widest text-oirie-forestDark">Deterministic Comparison · No AI · Exact Bytes</span>
+                    <h1 class="font-serif text-4xl text-oirie-ink mt-1">Run a Benchmark</h1>
+                    <p class="text-sm text-oirie-muted mt-1">Paste the canonical expected block and the actual model response. Every comparison is recorded to your profile automatically — <em>runs cannot be skipped.</em></p>
+                </div>
+                <div class="flex flex-col sm:items-end gap-2">
+                    <span id="running-as" class="px-2.5 py-1 bg-white border border-oirie-line text-[11px] font-medium text-oirie-ink">Running as …</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="loadSample('pass')" class="px-3 py-2 bg-white border border-oirie-line text-[11px] font-medium text-oirie-ink hover:bg-oirie-sage/40">Load Sample · Pass</button>
+                        <button onclick="loadSample('fail')" class="px-3 py-2 bg-white border border-oirie-line text-[11px] font-medium text-oirie-ink hover:bg-oirie-sage/40">Load Sample · Mismatch</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two-pane verbatim editors -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 border border-oirie-line bg-white">
+                <!-- Expected -->
+                <div class="flex flex-col border-b lg:border-b-0 lg:border-r border-oirie-line">
+                    <div class="px-4 py-2.5 border-b border-oirie-line bg-[#FAFBF6] flex items-center justify-between">
+                        <span class="text-[11px] font-bold tracking-[0.14em] uppercase text-oirie-ink">Expected · Canonical</span>
+                        <span id="expected-meta" class="text-[10px] font-mono text-oirie-muted">0 chars · 1 line</span>
+                    </div>
+                    <textarea id="expected-input" rows="10" spellcheck="false" class="flex-1 w-full bg-white p-4 font-mono text-[13px] leading-[1.6] text-oirie-ink focus:outline-none resize-none" placeholder="Paste the canonical expected output here. Exact whitespace, newlines, punctuation preserved."></textarea>
+                    <div class="px-4 py-2 border-t border-oirie-line bg-oirie-bg/60">
+                        <div class="text-[9px] uppercase tracking-[0.15em] text-oirie-muted mb-1">Expected SHA-256</div>
+                        <div id="expected-hash" class="font-mono text-[10px] break-all text-oirie-muted">— empty —</div>
+                    </div>
+                </div>
+
+                <!-- Actual -->
+                <div class="flex flex-col">
+                    <div class="px-4 py-2.5 border-b border-oirie-line bg-[#FAFBF6] flex items-center justify-between">
+                        <span class="text-[11px] font-bold tracking-[0.14em] uppercase text-oirie-ink">Actual · Model Output</span>
+                        <span id="actual-meta" class="text-[10px] font-mono text-oirie-muted">0 chars · 1 line</span>
+                    </div>
+                    <textarea id="actual-input" rows="10" spellcheck="false" class="flex-1 w-full bg-white p-4 font-mono text-[13px] leading-[1.6] text-oirie-ink focus:outline-none resize-none" placeholder="Paste the actual model response here. Must be verbatim — no trimming, no reformatting."></textarea>
+                    <div class="px-4 py-2 border-t border-oirie-line bg-oirie-bg/60">
+                        <div class="text-[9px] uppercase tracking-[0.15em] text-oirie-muted mb-1">Actual SHA-256</div>
+                        <div id="actual-hash" class="font-mono text-[10px] break-all text-oirie-muted">— empty —</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Evidence requirements -->
+            <div class="mt-6 border border-oirie-line bg-white">
+                <div class="px-5 py-3.5 border-b border-oirie-line bg-[#FAFBF6] flex items-center justify-between">
+                    <span class="text-xs font-semibold text-oirie-ink">Required Evidence</span>
+                    <span class="text-[11px] text-oirie-muted">Compare unlocks when every requirement is met</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-oirie-line">
+                    <div class="p-5">
+                        <label for="model-input" class="block text-[11px] font-semibold text-oirie-ink mb-1.5">Model Name</label>
+                        <input id="model-input" type="text" placeholder="e.g. RB-Core 4.2" class="w-full px-3.5 py-2.5 bg-oirie-bg border border-oirie-line text-sm focus:outline-none focus:border-oirie-ink">
+                    </div>
+                    <div class="p-5">
+                        <label for="screenshots-input" class="block text-[11px] font-semibold text-oirie-ink mb-1.5">Screenshots of the Run</label>
+                        <input id="screenshots-input" type="file" accept="image/*" multiple class="w-full text-xs text-oirie-muted file:mr-3 file:px-3 file:py-2 file:bg-oirie-ink file:text-white file:text-[11px] file:font-semibold file:border-0 file:cursor-pointer hover:file:bg-[#242a22]">
+                        <div id="screenshot-chips" class="flex flex-wrap gap-1.5 mt-2"></div>
+                    </div>
+                    <div class="p-5">
+                        <label for="youtube-input" class="block text-[11px] font-semibold text-oirie-ink mb-1.5">Screen-Recording (YouTube Link)</label>
+                        <input id="youtube-input" type="url" placeholder="https://youtu.be/…" class="w-full px-3.5 py-2.5 bg-oirie-bg border border-oirie-line text-sm focus:outline-none focus:border-oirie-ink">
+                        <p id="youtube-hint" class="text-[10px] text-oirie-muted mt-1.5">Must be a youtube.com or youtu.be link.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compare bar -->
+            <div class="mt-6 border border-oirie-line bg-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div id="readiness" class="flex flex-wrap items-center gap-2"></div>
+                <button id="compare-btn" disabled onclick="runCompare()" class="px-8 py-3 bg-oirie-ink text-white text-xs font-bold tracking-[0.1em] uppercase disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#242a22] transition-colors shrink-0">
+                    Compare Verbatim →
+                </button>
+            </div>
+
+            <!-- Results -->
+            <div id="results" class="mt-6 hidden"></div>
+        </section>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="w-full border-t border-oirie-line bg-oirie-bg px-4 sm:px-8 py-4 text-xs text-oirie-muted">
+        <div class="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-oirie-ink">Rock Bench</span>
+                <span>— <em>Reproducible testing. Objective results. Open evaluation.</em></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 bg-white border border-oirie-line text-[11px] font-medium text-oirie-ink">✦ Deterministic Ledger</span>
+                <span class="px-2.5 py-1 bg-white border border-oirie-line text-[11px] font-semibold text-oirie-ink">▲ Open Leaderboard</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        const RB_USER_KEY = 'rb_user';
+        const RB_RUNS_KEY = 'rb_runs';
+        const YT_RE = /^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i;
+        const DIFF_CAP = 500;
+        const CONTEXT_RADIUS = 20;
+
+        const expectedEl = document.getElementById('expected-input');
+        const actualEl = document.getElementById('actual-input');
+        const modelEl = document.getElementById('model-input');
+        const shotsEl = document.getElementById('screenshots-input');
+        const ytEl = document.getElementById('youtube-input');
+        const compareBtn = document.getElementById('compare-btn');
+
+        let selectedScreenshots = [];
+
+        /* ---------- utilities ---------- */
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            document.getElementById('toast-message').textContent = message;
+            container.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                container.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        function rbEscape(s) {
+            return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        async function rbSha256(text) {
+            const bytes = new TextEncoder().encode(text);
+            const digest = await crypto.subtle.digest('SHA-256', bytes);
+            return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function rbCharLabel(e) {
+            if (e === undefined) return "∅ EMPTY";
+            if (e === "\n") return "↵ \\n";
+            if (e === "\r") return "␍ \\r";
+            if (e === "\t") return "⇥ \\t";
+            if (e === " ") return "· SPACE";
+            return e;
+        }
+
+        function rbCodeLabel(e) {
+            if (e === undefined) return "N/A";
+            const code = e.codePointAt(0);
+            const hex = code.toString(16).toUpperCase().padStart(4, '0');
+            return `${code} (U+${hex})`;
+        }
+
+        function rbCompare(expected, actual) {
+            const lenE = expected.length;
+            const lenA = actual.length;
+            const max = Math.max(lenE, lenA);
+            let firstDiff = null;
+            let totalDiffs = 0;
+            const diffs = [];
+            for (let p = 0; p < max; p++) {
+                const e = p < lenE ? expected[p] : undefined;
+                const a = p < lenA ? actual[p] : undefined;
+                if (e !== a) {
+                    if (firstDiff === null) firstDiff = p;
+                    totalDiffs++;
+                    if (diffs.length < DIFF_CAP) diffs.push({ index: p, expected: e, actual: a });
+                }
+            }
+            return { identical: totalDiffs === 0, firstDiff, totalDiffs, lenE, lenA, diffs };
+        }
+
+        function rbContextHtml(text, diffIndex, highlightCls) {
+            const start = Math.max(0, diffIndex - CONTEXT_RADIUS);
+            const end = Math.min(text.length, diffIndex + CONTEXT_RADIUS + 1);
+            const before = rbEscape(text.slice(start, diffIndex));
+            const at = diffIndex < text.length ? text[diffIndex] : null;
+            const after = rbEscape(text.slice(diffIndex + 1, end));
+            const atHtml = at === null
+                ? `<span class="inline-block px-1.5 font-bold ${highlightCls}">∅ EOF</span>`
+                : `<span class="inline-block px-0.5 font-bold border ${highlightCls}">${rbEscape(at)}</span>`;
+            return `${before}${atHtml}${after}`;
+        }
+
+        /* ---------- storage ---------- */
+
+        function rbGetUser() {
+            try {
+                const raw = localStorage.getItem(RB_USER_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function rbGetRuns() {
+            try {
+                return JSON.parse(localStorage.getItem(RB_RUNS_KEY)) || [];
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function rbSaveRun(run) {
+            const runs = rbGetRuns();
+            runs.unshift(run);
+            localStorage.setItem(RB_RUNS_KEY, JSON.stringify(runs));
+        }
+
+        /* ---------- readiness & live metadata ---------- */
+
+        function updateMeta() {
+            const e = expectedEl.value;
+            const a = actualEl.value;
+            document.getElementById('expected-meta').textContent =
+                `${e.length.toLocaleString()} chars · ${e.split('\n').length} line${e.split('\n').length === 1 ? '' : 's'}`;
+            document.getElementById('actual-meta').textContent =
+                `${a.length.toLocaleString()} chars · ${a.split('\n').length} line${a.split('\n').length === 1 ? '' : 's'}`;
+            rbSha256(e).then(h => {
+                document.getElementById('expected-hash').textContent = e ? h : '— empty —';
+            });
+            rbSha256(a).then(h => {
+                document.getElementById('actual-hash').textContent = a ? h : '— empty —';
+            });
+        }
+
+        function updateReadiness() {
+            const items = [
+                { ok: expectedEl.value.length > 0, label: 'Expected text' },
+                { ok: actualEl.value.length > 0, label: 'Actual text' },
+                { ok: modelEl.value.trim().length > 0, label: 'Model name' },
+                { ok: selectedScreenshots.length > 0, label: `Screenshots${selectedScreenshots.length ? ` (${selectedScreenshots.length})` : ''}` },
+                { ok: YT_RE.test(ytEl.value.trim()), label: 'YouTube link' },
+            ];
+            const readinessEl = document.getElementById('readiness');
+            readinessEl.innerHTML = items.map(it => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium border ${it.ok ? 'pass-bg pass-border pass-text' : 'bg-oirie-bg border-oirie-line text-oirie-muted'}">
+                    <span>${it.ok ? '✓' : '●'}</span> ${it.label}
+                </span>`).join('');
+            compareBtn.disabled = !items.every(it => it.ok);
+        }
+
+        function renderScreenshotChips() {
+            const chipEl = document.getElementById('screenshot-chips');
+            chipEl.innerHTML = selectedScreenshots.map((s, i) => `
+                <span class="inline-flex items-center gap-1.5 px-2 py-1 bg-oirie-sage/60 border border-[#C9DCAC] text-[10px] font-medium text-oirie-forestDark max-w-full">
+                    <span class="truncate">🖼 ${rbEscape(s.name)}</span>
+                    <button onclick="removeScreenshot(${i})" title="Remove" class="font-bold hover:text-oirie-ink">×</button>
+                </span>`).join('');
+        }
+
+        function removeScreenshot(index) {
+            selectedScreenshots.splice(index, 1);
+            renderScreenshotChips();
+            updateReadiness();
+        }
+
+        /* ---------- compare ---------- */
+
+        async function runCompare() {
+            if (compareBtn.disabled) return;
+            const expected = expectedEl.value;
+            const actual = actualEl.value;
+
+            const [expectedHash, actualHash] = await Promise.all([rbSha256(expected), rbSha256(actual)]);
+            const result = rbCompare(expected, actual);
+
+            const now = new Date();
+            const run = {
+                id: 'rb-' + now.getTime().toString(36),
+                model: modelEl.value.trim(),
+                createdAtISO: now.toISOString(),
+                verdict: result.identical ? 'pass' : 'fail',
+                expectedLen: result.lenE,
+                actualLen: result.lenA,
+                totalDiffs: result.totalDiffs,
+                firstDiff: result.firstDiff,
+                expectedHash: expectedHash,
+                actualHash: actualHash,
+                snippet: (result.identical ? expected : actual).length > 110
+                    ? (result.identical ? expected : actual).substring(0, 110) + '…'
+                    : (result.identical ? expected : actual),
+                screenshots: selectedScreenshots.slice(),
+                youtube: ytEl.value.trim(),
+                disputed: false,
+                disputeReason: null,
+                disputedAt: null
+            };
+
+            // Automatic, unavoidable record: every comparison lands on the profile.
+            rbSaveRun(run);
+            renderResults(run, result, expected, actual);
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            showToast('Run recorded to your profile');
+        }
+
+        /* ---------- results rendering ---------- */
+
+        function renderResults(run, result, expected, actual) {
+            const resultsEl = document.getElementById('results');
+            resultsEl.classList.remove('hidden');
+
+            const verdictBanner = result.identical ? `
+                <div class="pass-bg pass-border border p-6 sm:p-8">
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <span class="w-12 h-12 pass-bg pass-text border pass-border grid place-items-center text-2xl font-black">✓</span>
+                            <div>
+                                <div class="pass-text font-bold text-2xl sm:text-3xl tracking-tight">PASS — 100% VERBATIM MATCH</div>
+                                <div class="text-[11px] font-mono text-oirie-muted mt-1.5">Character-for-character identical · SHA-256 ${run.expectedHash.slice(0, 16)}… matches</div>
+                            </div>
+                        </div>
+                        <div class="font-mono text-[11px] text-oirie-muted border pass-border rounded px-3 py-2 bg-white/50">
+                            <div>Length: ${result.lenE.toLocaleString()} chars both sides</div>
+                            <div>Diffs: 0</div>
+                        </div>
+                    </div>
+                </div>` : `
+                <div class="fail-bg fail-border border p-6 sm:p-8">
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <span class="w-12 h-12 fail-bg fail-text border fail-border grid place-items-center text-2xl font-black">✕</span>
+                            <div>
+                                <div class="fail-text font-bold text-2xl sm:text-3xl tracking-tight">FAIL — VERBATIM MISMATCH</div>
+                                <div class="text-[11px] font-mono text-oirie-muted mt-1.5">Deterministic byte check detected differences · Not verbatim</div>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <span class="font-mono text-[11px] font-bold bg-white/60 border fail-border px-3 py-1.5 rounded">${result.totalDiffs.toLocaleString()} diff${result.totalDiffs !== 1 ? 's' : ''}</span>
+                            <span class="font-mono text-[11px] text-oirie-muted bg-white/60 border border-oirie-line px-3 py-1.5 rounded">${result.lenE.toLocaleString()} vs ${result.lenA.toLocaleString()} len</span>
+                        </div>
+                    </div>
+                </div>`;
+
+            let body = '';
+
+            if (!result.identical) {
+                const idx = result.firstDiff;
+                const eChar = idx < result.lenE ? expected[idx] : undefined;
+                const aChar = idx < result.lenA ? actual[idx] : undefined;
+
+                body += `
+                <div class="mt-4 border border-oirie-line bg-white p-5">
+                    <div class="text-[10px] font-bold tracking-[0.18em] uppercase fail-text mb-3">First Difference · Root Cause</div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <div class="text-[10px] uppercase tracking-[0.15em] text-oirie-muted">Position</div>
+                            <div class="text-sm font-bold mt-1">0-indexed: <span class="font-mono">${idx}</span></div>
+                            <div class="text-sm font-bold">1-indexed: <span class="font-mono">${idx + 1}</span></div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-[0.15em] text-oirie-muted">Lengths</div>
+                            <div class="text-sm font-bold mt-1">Expected: <span class="font-mono">${result.lenE.toLocaleString()}</span></div>
+                            <div class="text-sm font-bold">Actual: <span class="font-mono">${result.lenA.toLocaleString()}</span></div>
+                        </div>
+                    </div>
+                    <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="border border-oirie-line bg-oirie-bg p-3">
+                            <div class="text-[10px] uppercase tracking-[0.15em] text-oirie-muted">Expected Char</div>
+                            <div class="text-base font-bold mt-1">${rbEscape(rbCharLabel(eChar))}</div>
+                            <div class="text-[11px] font-mono text-oirie-muted mt-1">${rbCodeLabel(eChar)}</div>
+                        </div>
+                        <div class="border border-oirie-line bg-oirie-bg p-3">
+                            <div class="text-[10px] uppercase tracking-[0.15em] text-oirie-muted">Actual Char</div>
+                            <div class="text-base font-bold mt-1">${rbEscape(rbCharLabel(aChar))}</div>
+                            <div class="text-[11px] font-mono text-oirie-muted mt-1">${rbCodeLabel(aChar)}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    <div class="border border-oirie-line bg-white p-4">
+                        <div class="text-[10px] font-bold tracking-[0.14em] uppercase text-oirie-muted mb-2">Expected Context · ${CONTEXT_RADIUS} char radius</div>
+                        <pre class="font-mono text-[12px] leading-[1.8] whitespace-pre-wrap break-all bg-oirie-bg border border-oirie-line p-3 overflow-auto max-h-[220px]">${rbContextHtml(expected, idx, 'fail-bg fail-border fail-text')}</pre>
+                    </div>
+                    <div class="border border-oirie-line bg-white p-4">
+                        <div class="text-[10px] font-bold tracking-[0.14em] uppercase text-oirie-muted mb-2">Actual Context · ${CONTEXT_RADIUS} char radius</div>
+                        <pre class="font-mono text-[12px] leading-[1.8] whitespace-pre-wrap break-all bg-oirie-bg border border-oirie-line p-3 overflow-auto max-h-[220px]">${rbContextHtml(actual, idx, 'pass-bg pass-border pass-text')}</pre>
+                    </div>
+                </div>
+
+                <div class="mt-4 border border-oirie-line bg-white p-4">
+                    <div class="text-[10px] font-bold tracking-[0.14em] uppercase text-oirie-muted mb-3">Difference Map · ${result.diffs.length} shown of ${result.totalDiffs.toLocaleString()}</div>
+                    <div id="diff-map" class="space-y-1.5 max-h-[300px] overflow-auto pr-1">
+                        ${result.diffs.slice(0, 12).map(diffRowHtml).join('')}
+                    </div>
+                    ${result.diffs.length > 12 ? `<button id="diff-toggle" onclick="toggleDiffMap()" class="mt-3 w-full h-8 border border-oirie-line bg-oirie-bg text-[11px] font-bold uppercase tracking-[0.12em] hover:bg-oirie-sage/40 transition-colors">Show All ${result.diffs.length} diffs</button>` : ''}
+                    ${result.totalDiffs > result.diffs.length ? `<div class="font-mono text-[10px] text-oirie-muted mt-2">…and ${(result.totalDiffs - result.diffs.length).toLocaleString()} more beyond capped view. Fix the first diff and re-compare.</div>` : ''}
+                </div>`;
+            }
+
+            body += `
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="border border-oirie-line bg-white p-4">
+                    <div class="text-[10px] uppercase tracking-[0.15em] text-oirie-muted mb-1.5">Expected SHA-256 · Cryptographic Proof</div>
+                    <div class="font-mono text-[11px] break-all bg-oirie-bg border border-oirie-line px-3 py-2 text-oirie-ink">${run.expectedHash}</div>
+                </div>
+                <div class="border border-oirie-line bg-white p-4">
+                    <div class="text-[10px] uppercase tracking-[0.15em] text-oirie-muted mb-1.5">Actual SHA-256 · Cryptographic Proof</div>
+                    <div class="font-mono text-[11px] break-all bg-oirie-bg border border-oirie-line px-3 py-2 text-oirie-ink">${run.actualHash}</div>
+                </div>
+            </div>
+
+            <div class="mt-4 pass-bg pass-border border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div class="text-xs font-bold text-oirie-ink">✦ Run recorded to your profile</div>
+                    <div class="text-[11px] text-oirie-muted mt-0.5">Model “${rbEscape(run.model)}” · ${new Date(run.createdAtISO).toLocaleString('en-US')} · Certificate ID ${run.id}</div>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <a href="dashboard.html" class="text-[11px] font-semibold text-oirie-forestDark hover:underline">View record →</a>
+                    <button onclick="downloadCert()" class="px-3 py-2 bg-oirie-ink text-white text-[11px] font-semibold hover:bg-[#242a22]">↓ Download Certificate</button>
+                </div>
+            </div>`;
+
+            resultsEl.innerHTML = verdictBanner + body;
+            window.__lastRun = run;
+            window.__lastResult = result;
+        }
+
+        function diffRowHtml(d) {
+            return `
+            <div class="flex items-center gap-2 font-mono text-[11px] leading-[1.4] py-1.5 px-2 bg-oirie-bg border border-oirie-line">
+                <span class="text-oirie-muted w-[56px] shrink-0">@${d.index}</span>
+                <span class="inline-flex items-center gap-1">
+                    <span class="px-1 bg-white border border-oirie-line">${rbEscape(rbCharLabel(d.expected))}</span>
+                    <span class="text-oirie-muted">→</span>
+                    <span class="px-1 fail-bg fail-border fail-text">${rbEscape(rbCharLabel(d.actual))}</span>
+                </span>
+                <span class="ml-auto text-[10px] text-oirie-muted">${rbCodeLabel(d.expected)} → ${rbCodeLabel(d.actual)}</span>
+            </div>`;
+        }
+
+        function toggleDiffMap() {
+            const map = document.getElementById('diff-map');
+            const btn = document.getElementById('diff-toggle');
+            const expanded = map.dataset.expanded === '1';
+            const result = window.__lastResult;
+            if (!result) return;
+            map.innerHTML = (expanded ? result.diffs.slice(0, 12) : result.diffs).map(diffRowHtml).join('');
+            map.dataset.expanded = expanded ? '0' : '1';
+            btn.textContent = expanded ? `Show All ${result.diffs.length} diffs` : 'Show Less';
+        }
+
+        /* ---------- certificate ---------- */
+
+        function rbCertificateHtml(run, user) {
+            const statusBlock = run.disputed
+                ? `<div class="status disputed">▲ DISPUTED — UNDER REVIEW</div>`
+                : `<div class="status verified">✦ VERIFIED</div>`;
+            const verdictBlock = run.verdict === 'pass'
+                ? `<div class="verdict pass">PASS — 100% VERBATIM MATCH</div>`
+                : `<div class="verdict fail">FAIL — VERBATIM MISMATCH · ${run.totalDiffs.toLocaleString()} diff(s) · first @${run.firstDiff}</div>`;
+            return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rock Bench Certificate · ${rbEscape(run.id)}</title>
+<style>
+    body { margin: 0; background: #ECEDE5; font-family: Georgia, serif; color: #121511; padding: 32px 16px; }
+    .cert { max-width: 760px; margin: 0 auto; background: #FFFFFF; border: 1px solid #121511; padding: 48px 52px; }
+    .cert-inner { border: 1px solid #DCE0D1; padding: 36px 40px; }
+    .brand { font-family: Arial, sans-serif; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: bold; }
+    .brand span { color: #457622; }
+    h1 { font-size: 30px; font-weight: normal; margin: 18px 0 4px; }
+    .cid { font-family: 'Courier New', monospace; font-size: 11px; color: #5C6358; margin-bottom: 26px; }
+    .verdict { font-family: Arial, sans-serif; font-size: 19px; font-weight: bold; padding: 14px 18px; margin: 10px 0; }
+    .verdict.pass { background: #E8F2D6; color: #2E5215; border: 1px solid #C9DCAC; }
+    .verdict.fail { background: #F9E2E0; color: #8C1D18; border: 1px solid #E5B8B4; }
+    .status { display: inline-block; font-family: Arial, sans-serif; font-size: 11px; font-weight: bold; letter-spacing: 0.1em; padding: 5px 12px; margin-top: 8px; }
+    .status.verified { background: #B9F227; color: #142600; }
+    h2 { font-family: Arial, sans-serif; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #5C6358; border-bottom: 1px solid #DCE0D1; padding-bottom: 6px; margin: 30px 0 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    td { padding: 5px 0; vertical-align: top; }
+    td.k { color: #5C6358; width: 200px; }
+    td.v { font-family: 'Courier New', monospace; font-size: 12px; word-break: break-all; }
+    .foot { margin-top: 34px; border-top: 1px solid #DCE0D1; padding-top: 14px; font-size: 11px; color: #5C6358; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    @media print { body { background: #FFFFFF; padding: 0; } .cert { border: none; max-width: none; } }
+</style>
+</head>
+<body>
+<div class="cert"><div class="cert-inner">
+    <div class="brand">✦ ROCK <span>BENCH</span></div>
+    <h1>Certificate of Deterministic Verification</h1>
+    <div class="cid">Certificate ID ${rbEscape(run.id)} · Issued ${new Date(run.createdAtISO).toLocaleString('en-US')} (local time)</div>
+    ${verdictBlock}
+    ${statusBlock}
+    <h2>Evaluator</h2>
+    <table>
+        <tr><td class="k">Name</td><td class="v">${rbEscape(user.name)}</td></tr>
+        <tr><td class="k">Email</td><td class="v">${rbEscape(user.email)}</td></tr>
+        <tr><td class="k">Model under test</td><td class="v">${rbEscape(run.model)}</td></tr>
+    </table>
+    <h2>Measurement</h2>
+    <table>
+        <tr><td class="k">Expected length</td><td class="v">${run.expectedLen.toLocaleString()} characters</td></tr>
+        <tr><td class="k">Actual length</td><td class="v">${run.actualLen.toLocaleString()} characters</td></tr>
+        <tr><td class="k">Differences</td><td class="v">${run.totalDiffs.toLocaleString()}</td></tr>
+        <tr><td class="k">First difference</td><td class="v">${run.firstDiff === null ? '— none —' : '0-indexed position ' + run.firstDiff + ' (1-indexed ' + (run.firstDiff + 1) + ')'}</td></tr>
+    </table>
+    <h2>Cryptographic Proof (SHA-256)</h2>
+    <table>
+        <tr><td class="k">Expected hash</td><td class="v">${rbEscape(run.expectedHash)}</td></tr>
+        <tr><td class="k">Actual hash</td><td class="v">${rbEscape(run.actualHash)}</td></tr>
+    </table>
+    <h2>Evidence</h2>
+    <table>
+        <tr><td class="k">Screenshots</td><td class="v">${run.screenshots && run.screenshots.length ? run.screenshots.map(s => rbEscape(s.name)).join(', ') : '— none —'}</td></tr>
+        <tr><td class="k">Run recording</td><td class="v"><a href="${rbEscape(run.youtube)}">${rbEscape(run.youtube)}</a></td></tr>
+    </table>
+    <div class="foot">
+        <span>Deterministic byte-for-byte comparison · No AI judgment</span>
+        <span>Reproducible testing. Objective results. Open evaluation.</span>
+    </div>
+</div></div>
+</body>
+</html>`;
+        }
+
+        function downloadCert() {
+            const run = window.__lastRun;
+            const user = rbGetUser();
+            if (!run || !user) return;
+            const blob = new Blob([rbCertificateHtml(run, user)], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rockbench-certificate-${run.id}.html`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+            showToast('Certificate downloaded');
+        }
+
+        /* ---------- samples ---------- */
+
+        const SAMPLE_MODEL = 'RB-Core 4.2';
+        const SAMPLE_YT = 'https://youtu.be/rockbench-demo';
+        const SAMPLE_PASS_EXPECTED = 'Suite: Long-Recall-32k\nkey=RB-882\nstate=LOCKED\nturn 28 recall: key=RB-882, state=LOCKED';
+        const SAMPLE_FAIL_ACTUAL = 'Suite: Long-Recall-32k \nkey=RB-882\nstate=UNLOCKED\nturn 28 recall: key=RB-882, state=LOCKED';
+
+        function loadSample(kind) {
+            expectedEl.value = SAMPLE_PASS_EXPECTED;
+            actualEl.value = kind === 'pass' ? SAMPLE_PASS_EXPECTED : SAMPLE_FAIL_ACTUAL;
+            if (!modelEl.value) modelEl.value = SAMPLE_MODEL;
+            if (!YT_RE.test(ytEl.value.trim())) ytEl.value = SAMPLE_YT;
+            if (selectedScreenshots.length === 0) {
+                selectedScreenshots = [
+                    { name: 'run-terminal-step1.png', size: 184320 },
+                    { name: 'run-terminal-step2.png', size: 201543 }
+                ];
+                renderScreenshotChips();
+            }
+            updateMeta();
+            updateReadiness();
+            showToast(kind === 'pass' ? 'Sample loaded — expect a PASS' : 'Sample loaded — expect a FAIL');
+        }
+
+        /* ---------- wiring & guard ---------- */
+
+        expectedEl.addEventListener('input', () => { updateMeta(); updateReadiness(); });
+        actualEl.addEventListener('input', () => { updateMeta(); updateReadiness(); });
+        modelEl.addEventListener('input', updateReadiness);
+        ytEl.addEventListener('input', updateReadiness);
+        shotsEl.addEventListener('change', () => {
+            for (const file of shotsEl.files) {
+                selectedScreenshots.push({ name: file.name, size: file.size });
+            }
+            shotsEl.value = '';
+            renderScreenshotChips();
+            updateReadiness();
+        });
+        window.removeScreenshot = removeScreenshot;
+        window.toggleDiffMap = toggleDiffMap;
+        window.downloadCert = downloadCert;
+        window.loadSample = loadSample;
+        window.runCompare = runCompare;
+        window.toggleMobileMenu = toggleMobileMenu;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const user = rbGetUser();
+            if (!user) {
+                // No escape hatch: benchmarks can only be run under a signed-in evaluator.
+                window.location.replace('signin.html?from=tool');
+                return;
+            }
+            document.getElementById('running-as').textContent = `Running as ${user.name || user.email}`;
+            updateMeta();
+            updateReadiness();
+        });
+    </script>
+</body>
+</html>
