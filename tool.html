@@ -192,6 +192,11 @@
                 </div>
             </div>
 
+            <!-- Batch tracker -->
+            <div class="mt-6 border border-oirie-line bg-white p-4 sm:p-5">
+                <div id="batch-panel" class="flex flex-wrap items-center gap-3"></div>
+            </div>
+
             <!-- Compare bar -->
             <div class="mt-6 border border-oirie-line bg-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div id="readiness" class="flex flex-wrap items-center gap-2"></div>
@@ -210,7 +215,7 @@
         <div class="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="flex items-center gap-2">
                 <span class="font-bold text-oirie-ink">Rock Bench</span>
-                <span>— <em>Reproducible testing. Objective results. Open evaluation.</em></span>
+                <span><em>Reproducible testing. Objective results. Open evaluation.</em></span>
             </div>
             <div class="flex items-center gap-2">
                 <span class="px-2.5 py-1 bg-white border border-oirie-line text-[11px] font-medium text-oirie-ink">✦ Deterministic Ledger</span>
@@ -461,6 +466,7 @@
 
             // Automatic, unavoidable record: every comparison lands on the profile.
             rbSaveRun(run);
+            rbBatchRecordRun(run, result);
             renderResults(run, result, expected, actual);
             document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
             showToast('Run recorded to your profile');
@@ -704,6 +710,170 @@
             setTimeout(() => URL.revokeObjectURL(url), 2000);
             showToast('Certificate downloaded');
         }
+
+        /* ---------- batch tracker ---------- */
+
+        const RB_BATCH_KEY = 'rb_batch';
+
+        function rbBatchGet() {
+            try { return JSON.parse(localStorage.getItem(RB_BATCH_KEY)); } catch (e) { return null; }
+        }
+
+        function rbBatchSave(b) {
+            if (b) localStorage.setItem(RB_BATCH_KEY, JSON.stringify(b));
+            else localStorage.removeItem(RB_BATCH_KEY);
+            rbRenderBatch();
+        }
+
+        function rbBatchStart() {
+            const n = parseInt(document.getElementById('batch-target-input').value, 10);
+            if (!n || n < 1) { showToast('Enter how many runs you plan to do'); return; }
+            rbBatchSave({
+                target: n,
+                done: 0,
+                pass: 0,
+                fail: 0,
+                totalChars: 0,
+                totalBytes: 0,
+                runIds: [],
+                startedAtISO: new Date().toISOString(),
+                complete: false
+            });
+            showToast('Batch started. Target: ' + n + ' run' + (n === 1 ? '' : 's'));
+        }
+
+        function rbBatchRecordRun(run, result) {
+            const b = rbBatchGet();
+            if (!b || b.complete) return;
+            b.done += 1;
+            if (run.verdict === 'pass') b.pass += 1; else b.fail += 1;
+            b.totalChars += result.lenE + result.lenA;
+            b.totalBytes += result.byteE + result.byteA;
+            b.runIds.push(run.id);
+            if (b.done >= b.target) b.complete = true;
+            rbBatchSave(b);
+        }
+
+        function rbBatchCancel() {
+            rbBatchSave(null);
+            showToast('Batch cleared. Runs already recorded stay on your profile.');
+        }
+
+        function rbBatchReportHtml(b, user) {
+            const runs = b.runIds.map(id => (rbGetRuns() || []).find(r => r.id === id)).filter(Boolean);
+            const rows = runs.map((r, i) => `
+                <tr>
+                    <td class="n">${i + 1}</td>
+                    <td>${new Date(r.createdAtISO).toLocaleString()}</td>
+                    <td>${rbEscape(r.model || '—')}</td>
+                    <td class="${r.verdict === 'pass' ? 'p' : 'f'}">${r.verdict === 'pass' ? 'PASS' : 'FAIL'}</td>
+                    <td class="num">${r.expectedLen.toLocaleString()} / ${r.actualLen.toLocaleString()}</td>
+                    <td class="num">${(r.expectedBytes != null ? r.expectedBytes.toLocaleString() : '—')} / ${(r.actualBytes != null ? r.actualBytes.toLocaleString() : '—')}</td>
+                    <td class="num">${r.totalDiffs.toLocaleString()}</td>
+                </tr>`).join('');
+            return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rock Bench Batch Report</title>
+<style>
+    body { font-family: Georgia, 'Times New Roman', serif; color: #121511; background: #F4F5ED; margin: 0; padding: 48px 24px; }
+    .sheet { max-width: 860px; margin: 0 auto; background: #fff; border: 1px solid #DCE0D1; padding: 48px; }
+    .brand { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #457622; font-weight: bold; }
+    h1 { font-size: 26px; margin: 10px 0 4px; }
+    .sub { font-size: 12px; color: #6b7166; margin-bottom: 28px; }
+    .totals { display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 28px; }
+    .totals div { border: 1px solid #DCE0D1; padding: 12px 18px; }
+    .totals .k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: #6b7166; }
+    .totals .v { font-size: 20px; font-weight: bold; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-family: Menlo, Consolas, monospace; font-size: 11px; }
+    th { text-align: left; border-bottom: 2px solid #121511; padding: 8px 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; }
+    td { border-bottom: 1px solid #DCE0D1; padding: 8px 6px; }
+    td.n { color: #6b7166; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    td.p { color: #457622; font-weight: bold; }
+    td.f { color: #A03B3B; font-weight: bold; }
+    .foot { margin-top: 28px; font-size: 11px; color: #6b7166; }
+</style>
+</head>
+<body>
+<div class="sheet">
+    <div class="brand">Rock Bench · Batch Report</div>
+    <h1>${b.done} run${b.done === 1 ? '' : 's'} · ${b.pass} pass · ${b.fail} fail</h1>
+    <div class="sub">Started ${new Date(b.startedAtISO).toLocaleString()} · Evaluator: ${rbEscape(user ? (user.name || user.email || 'Unknown') : 'Unknown')}</div>
+    <div class="totals">
+        <div><div class="k">Runs</div><div class="v">${b.done} / ${b.target}</div></div>
+        <div><div class="k">Pass</div><div class="v">${b.pass}</div></div>
+        <div><div class="k">Fail</div><div class="v">${b.fail}</div></div>
+        <div><div class="k">Total chars compared</div><div class="v">${b.totalChars.toLocaleString()}</div></div>
+        <div><div class="k">Total bytes compared</div><div class="v">${b.totalBytes.toLocaleString()}</div></div>
+    </div>
+    <table>
+        <thead>
+            <tr><th>#</th><th>Time</th><th>Model</th><th>Verdict</th><th style="text-align:right">Chars E / A</th><th style="text-align:right">Bytes E / A</th><th style="text-align:right">Diffs</th></tr>
+        </thead>
+        <tbody>${rows || '<tr><td colspan="7">No runs in this batch.</td></tr>'}</tbody>
+    </table>
+    <div class="foot">Verbatim match = PASS, anything else = FAIL. SHA-256 fingerprints for every run are on each run's certificate.</div>
+</div>
+</body>
+</html>`;
+        }
+
+        function downloadBatchReport() {
+            const b = rbBatchGet();
+            if (!b || !b.runIds.length) { showToast('No batch runs to report yet'); return; }
+            const blob = new Blob([rbBatchReportHtml(b, rbGetUser())], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rockbench-batch-report-${new Date(b.startedAtISO).toISOString().slice(0, 10)}.html`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+            showToast('Batch report downloaded');
+        }
+
+        function rbRenderBatch() {
+            const panel = document.getElementById('batch-panel');
+            if (!panel) return;
+            const b = rbBatchGet();
+            if (!b) {
+                panel.innerHTML = `
+                    <span class="text-[11px] font-bold tracking-[0.14em] uppercase text-oirie-ink">Batch Mode</span>
+                    <span class="text-[11px] text-oirie-muted">Run several tests and track totals:</span>
+                    <input id="batch-target-input" type="number" min="1" placeholder="How many runs?" class="w-32 px-3 py-1.5 bg-oirie-bg border border-oirie-line text-sm focus:outline-none focus:border-oirie-ink">
+                    <button onclick="rbBatchStart()" class="px-4 py-1.5 bg-oirie-ink text-white text-[10px] font-bold uppercase tracking-[0.1em] hover:bg-[#242a22]">Start Batch</button>`;
+                return;
+            }
+            const left = Math.max(0, b.target - b.done);
+            if (!b.complete) {
+                panel.innerHTML = `
+                    <span class="text-[11px] font-bold tracking-[0.14em] uppercase text-oirie-ink">Batch</span>
+                    <span class="font-mono text-sm font-bold text-oirie-ink">${b.done} / ${b.target}</span>
+                    <span class="text-[11px] text-oirie-muted">${left} left</span>
+                    <span class="font-mono text-[11px] text-oirie-muted">chars ${b.totalChars.toLocaleString()} · bytes ${b.totalBytes.toLocaleString()} · ${b.pass} pass / ${b.fail} fail</span>
+                    <div class="flex items-center gap-1.5 sm:ml-auto">
+                        <button onclick="downloadBatchReport()" class="px-3 py-1.5 bg-white border border-oirie-line text-[10px] font-bold uppercase tracking-[0.08em] text-oirie-ink hover:bg-oirie-sage/40">Report</button>
+                        <button onclick="rbBatchCancel()" class="px-3 py-1.5 bg-white border border-oirie-line text-[10px] font-bold uppercase tracking-[0.08em] text-oirie-muted hover:bg-[#F5E9E9] hover:text-[#8A3B3B]">Cancel</button>
+                    </div>`;
+                return;
+            }
+            panel.innerHTML = `
+                <span class="text-[11px] font-bold tracking-[0.14em] uppercase pass-text">Batch Complete</span>
+                <span class="font-mono text-sm font-bold text-oirie-ink">${b.done} / ${b.target}</span>
+                <span class="font-mono text-[11px] text-oirie-muted">${b.pass} pass · ${b.fail} fail · chars ${b.totalChars.toLocaleString()} · bytes ${b.totalBytes.toLocaleString()}</span>
+                <div class="flex items-center gap-1.5 sm:ml-auto">
+                    <button onclick="downloadBatchReport()" class="px-3 py-1.5 bg-oirie-ink text-white text-[10px] font-bold uppercase tracking-[0.08em] hover:bg-[#242a22]">Download Report</button>
+                    <button onclick="rbBatchCancel()" class="px-3 py-1.5 bg-white border border-oirie-line text-[10px] font-bold uppercase tracking-[0.08em] text-oirie-ink hover:bg-oirie-sage/40">New Batch</button>
+                </div>`;
+        }
+
+        window.rbBatchStart = rbBatchStart;
+        window.rbBatchCancel = rbBatchCancel;
+        window.downloadBatchReport = downloadBatchReport;
+        rbRenderBatch();
 
         /* ---------- samples ---------- */
 
