@@ -309,8 +309,8 @@
 
     <h2>Measurement</h2>
     <table>
-        <tr><td class="k">Expected length</td><td class="v">${run.expectedLen.toLocaleString()} characters</td></tr>
-        <tr><td class="k">Actual length</td><td class="v">${run.actualLen.toLocaleString()} characters</td></tr>
+        <tr><td class="k">Expected length</td><td class="v">${run.expectedLen.toLocaleString()} characters${run.expectedBytes != null ? ` · ${run.expectedBytes.toLocaleString()} bytes` : ''}</td></tr>
+        <tr><td class="k">Actual length</td><td class="v">${run.actualLen.toLocaleString()} characters${run.actualBytes != null ? ` · ${run.actualBytes.toLocaleString()} bytes` : ''}</td></tr>
         <tr><td class="k">Differences</td><td class="v">${run.totalDiffs.toLocaleString()}</td></tr>
         <tr><td class="k">First difference</td><td class="v">${run.firstDiff === null ? '— none —' : '0-indexed position ' + run.firstDiff + ' (1-indexed ' + (run.firstDiff + 1) + ')'}</td></tr>
     </table>
@@ -400,8 +400,8 @@
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1 mt-3 text-[11px]">
-                    <div><span class="text-oirie-muted">Expected:</span> <span class="font-mono">${run.expectedLen.toLocaleString()} chars</span></div>
-                    <div><span class="text-oirie-muted">Actual:</span> <span class="font-mono">${run.actualLen.toLocaleString()} chars</span></div>
+                    <div><span class="text-oirie-muted">Expected:</span> <span class="font-mono">${run.expectedLen.toLocaleString()} chars${run.expectedBytes != null ? ` · ${run.expectedBytes.toLocaleString()} bytes` : ''}</span></div>
+                    <div><span class="text-oirie-muted">Actual:</span> <span class="font-mono">${run.actualLen.toLocaleString()} chars${run.actualBytes != null ? ` · ${run.actualBytes.toLocaleString()} bytes` : ''}</span></div>
                     <div><span class="text-oirie-muted">Diffs:</span> <span class="font-mono">${run.totalDiffs.toLocaleString()}</span></div>
                     <div><span class="text-oirie-muted">First diff:</span> <span class="font-mono">${run.firstDiff === null ? '—' : '@' + run.firstDiff}</span></div>
                 </div>

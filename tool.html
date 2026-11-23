@@ -258,9 +258,15 @@
             return `${code} (U+${hex})`;
         }
 
+        function rbByteLen(str) {
+            return new TextEncoder().encode(str).length;
+        }
+
         function rbCompare(expected, actual) {
             const lenE = expected.length;
             const lenA = actual.length;
+            const byteE = rbByteLen(expected);
+            const byteA = rbByteLen(actual);
             const max = Math.max(lenE, lenA);
             let firstDiff = null;
             let totalDiffs = 0;
@@ -274,7 +280,7 @@
                     if (diffs.length < DIFF_CAP) diffs.push({ index: p, expected: e, actual: a });
                 }
             }
-            return { identical: totalDiffs === 0, firstDiff, totalDiffs, lenE, lenA, diffs };
+            return { identical: totalDiffs === 0, firstDiff, totalDiffs, lenE, lenA, byteE, byteA, diffs };
         }
 
         function rbContextHtml(text, diffIndex, highlightCls) {
@@ -320,9 +326,9 @@
             const e = expectedEl.value;
             const a = actualEl.value;
             document.getElementById('expected-meta').textContent =
-                `${e.length.toLocaleString()} chars · ${e.split('\n').length} line${e.split('\n').length === 1 ? '' : 's'}`;
+                `${e.length.toLocaleString()} chars · ${rbByteLen(e).toLocaleString()} bytes · ${e.split('\n').length} line${e.split('\n').length === 1 ? '' : 's'}`;
             document.getElementById('actual-meta').textContent =
-                `${a.length.toLocaleString()} chars · ${a.split('\n').length} line${a.split('\n').length === 1 ? '' : 's'}`;
+                `${a.length.toLocaleString()} chars · ${rbByteLen(a).toLocaleString()} bytes · ${a.split('\n').length} line${a.split('\n').length === 1 ? '' : 's'}`;
             rbSha256(e).then(h => {
                 document.getElementById('expected-hash').textContent = e ? h : '— empty —';
             });
@@ -380,6 +386,8 @@
                 verdict: result.identical ? 'pass' : 'fail',
                 expectedLen: result.lenE,
                 actualLen: result.lenA,
+                expectedBytes: result.byteE,
+                actualBytes: result.byteA,
                 totalDiffs: result.totalDiffs,
                 firstDiff: result.firstDiff,
                 expectedHash: expectedHash,
@@ -418,7 +426,7 @@
                             </div>
                         </div>
                         <div class="font-mono text-[11px] text-oirie-muted border pass-border rounded px-3 py-2 bg-white/50">
-                            <div>Length: ${result.lenE.toLocaleString()} chars both sides</div>
+                            <div>Length: ${result.lenE.toLocaleString()} chars · ${result.byteE.toLocaleString()} bytes both sides</div>
                             <div>Diffs: 0</div>
                         </div>
                     </div>
@@ -434,7 +442,7 @@
                         </div>
                         <div class="flex gap-2">
                             <span class="font-mono text-[11px] font-bold bg-white/60 border fail-border px-3 py-1.5 rounded">${result.totalDiffs.toLocaleString()} diff${result.totalDiffs !== 1 ? 's' : ''}</span>
-                            <span class="font-mono text-[11px] text-oirie-muted bg-white/60 border border-oirie-line px-3 py-1.5 rounded">${result.lenE.toLocaleString()} vs ${result.lenA.toLocaleString()} len</span>
+                            <span class="font-mono text-[11px] text-oirie-muted bg-white/60 border border-oirie-line px-3 py-1.5 rounded">${result.lenE.toLocaleString()} vs ${result.lenA.toLocaleString()} chars · ${result.byteE.toLocaleString()} vs ${result.byteA.toLocaleString()} bytes</span>
                         </div>
                     </div>
                 </div>`;
@@ -457,8 +465,8 @@
                         </div>
                         <div>
                             <div class="text-[10px] uppercase tracking-[0.15em] text-oirie-muted">Lengths</div>
-                            <div class="text-sm font-bold mt-1">Expected: <span class="font-mono">${result.lenE.toLocaleString()}</span></div>
-                            <div class="text-sm font-bold">Actual: <span class="font-mono">${result.lenA.toLocaleString()}</span></div>
+                            <div class="text-sm font-bold mt-1">Expected: <span class="font-mono">${result.lenE.toLocaleString()}</span> chars · <span class="font-mono">${result.byteE.toLocaleString()}</span> bytes</div>
+                            <div class="text-sm font-bold">Actual: <span class="font-mono">${result.lenA.toLocaleString()}</span> chars · <span class="font-mono">${result.byteA.toLocaleString()}</span> bytes</div>
                         </div>
                     </div>
                     <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -599,8 +607,8 @@
     </table>
     <h2>Measurement</h2>
     <table>
-        <tr><td class="k">Expected length</td><td class="v">${run.expectedLen.toLocaleString()} characters</td></tr>
-        <tr><td class="k">Actual length</td><td class="v">${run.actualLen.toLocaleString()} characters</td></tr>
+        <tr><td class="k">Expected length</td><td class="v">${run.expectedLen.toLocaleString()} characters${run.expectedBytes != null ? ` · ${run.expectedBytes.toLocaleString()} bytes` : ''}</td></tr>
+        <tr><td class="k">Actual length</td><td class="v">${run.actualLen.toLocaleString()} characters${run.actualBytes != null ? ` · ${run.actualBytes.toLocaleString()} bytes` : ''}</td></tr>
         <tr><td class="k">Differences</td><td class="v">${run.totalDiffs.toLocaleString()}</td></tr>
         <tr><td class="k">First difference</td><td class="v">${run.firstDiff === null ? '— none —' : '0-indexed position ' + run.firstDiff + ' (1-indexed ' + (run.firstDiff + 1) + ')'}</td></tr>
     </table>
