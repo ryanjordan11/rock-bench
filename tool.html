@@ -120,6 +120,15 @@
                 </div>
             </div>
 
+            <!-- Prompt (required) -->
+            <div class="mb-6 border border-oirie-line bg-white">
+                <div class="px-4 py-2.5 border-b border-oirie-line bg-[#FAFBF6] flex items-center justify-between gap-3">
+                    <span class="text-[11px] font-bold tracking-[0.14em] uppercase text-oirie-ink">Prompt · Given to the System</span>
+                    <span class="text-[10px] font-mono text-oirie-muted" id="prompt-meta">0 chars</span>
+                </div>
+                <textarea id="prompt-input" rows="3" spellcheck="false" class="w-full bg-white p-4 font-mono text-[13px] leading-[1.6] text-oirie-ink focus:outline-none resize-none" placeholder="Paste the exact prompt you gave the system. Required for every run."></textarea>
+            </div>
+
             <!-- Two-pane verbatim editors -->
             <div class="grid grid-cols-1 lg:grid-cols-2 border border-oirie-line bg-white">
                 <!-- Expected -->
@@ -220,6 +229,7 @@
 
         const expectedEl = document.getElementById('expected-input');
         const actualEl = document.getElementById('actual-input');
+        const promptEl = document.getElementById('prompt-input');
         const modelEl = document.getElementById('model-input');
         const shotsEl = document.getElementById('screenshots-input');
         const ytEl = document.getElementById('youtube-input');
@@ -384,6 +394,7 @@
 
         function updateReadiness() {
             const items = [
+                { ok: promptEl.value.trim().length > 0, label: 'Prompt' },
                 { ok: expectedEl.value.length > 0, label: 'Expected text' },
                 { ok: actualEl.value.length > 0, label: 'Actual text' },
                 { ok: true, label: 'Model name', optional: !modelEl.value.trim() },
@@ -427,6 +438,7 @@
             const run = {
                 id: 'rb-' + now.getTime().toString(36),
                 model: modelEl.value.trim(),
+                prompt: promptEl.value,
                 createdAtISO: now.toISOString(),
                 verdict: result.identical ? 'pass' : 'fail',
                 expectedLen: result.lenE,
@@ -648,6 +660,7 @@
     <table>
         <tr><td class="k">Name</td><td class="v">${rbEscape(user.name)}</td></tr>
         <tr><td class="k">Email</td><td class="v">${rbEscape(user.email)}</td></tr>
+        <tr><td class="k">Prompt given</td><td class="v">${run.prompt ? rbEscape(run.prompt) : '—'}</td></tr>
         <tr><td class="k">Model under test</td><td class="v">${rbEscape(run.model)}</td></tr>
     </table>
     <h2>Measurement</h2>
@@ -696,10 +709,12 @@
 
         const SAMPLE_MODEL = 'RB-Core 4.2';
         const SAMPLE_YT = 'https://youtu.be/rockbench-demo';
+        const SAMPLE_PROMPT = 'Forensic Accuracy Report: How ChatGPT Mangled the Ubiquitous Story\n\nverbatim please';
         const SAMPLE_PASS_EXPECTED = 'Suite: Long-Recall-32k\nkey=RB-882\nstate=LOCKED\nturn 28 recall: key=RB-882, state=LOCKED';
         const SAMPLE_FAIL_ACTUAL = 'Suite: Long-Recall-32k \nkey=RB-882\nstate=UNLOCKED\nturn 28 recall: key=RB-882, state=LOCKED';
 
         function loadSample(kind) {
+            if (!promptEl.value.trim()) promptEl.value = SAMPLE_PROMPT;
             expectedEl.value = SAMPLE_PASS_EXPECTED;
             actualEl.value = kind === 'pass' ? SAMPLE_PASS_EXPECTED : SAMPLE_FAIL_ACTUAL;
             if (!modelEl.value) modelEl.value = SAMPLE_MODEL;
@@ -720,6 +735,10 @@
 
         expectedEl.addEventListener('input', () => { updateMeta(); updateReadiness(); });
         actualEl.addEventListener('input', () => { updateMeta(); updateReadiness(); });
+        promptEl.addEventListener('input', () => {
+            document.getElementById('prompt-meta').textContent = `${promptEl.value.length.toLocaleString()} chars`;
+            updateReadiness();
+        });
         modelEl.addEventListener('input', updateReadiness);
         ytEl.addEventListener('input', updateReadiness);
         shotsEl.addEventListener('change', () => {
