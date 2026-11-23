@@ -124,9 +124,14 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 border border-oirie-line bg-white">
                 <!-- Expected -->
                 <div class="flex flex-col border-b lg:border-b-0 lg:border-r border-oirie-line">
-                    <div class="px-4 py-2.5 border-b border-oirie-line bg-[#FAFBF6] flex items-center justify-between">
+                    <div class="px-4 py-2.5 border-b border-oirie-line bg-[#FAFBF6] flex items-center justify-between gap-3">
                         <span class="text-[11px] font-bold tracking-[0.14em] uppercase text-oirie-ink">Expected · Canonical</span>
-                        <span id="expected-meta" class="text-[10px] font-mono text-oirie-muted">0 chars · 1 line</span>
+                        <div class="flex items-center gap-1.5">
+                            <span id="expected-meta" class="text-[10px] font-mono text-oirie-muted mr-1">0 chars · 1 line</span>
+                            <button onclick="rbPasteInto('expected-input')" title="Paste from clipboard" class="px-2.5 py-1.5 bg-white border border-oirie-line text-[10px] font-bold uppercase tracking-[0.08em] text-oirie-ink hover:bg-oirie-sage/40 transition-colors">Paste</button>
+                            <button onclick="rbCopyFrom('expected-input')" title="Copy all text in this box" class="px-2.5 py-1.5 bg-white border border-oirie-line text-[10px] font-bold uppercase tracking-[0.08em] text-oirie-ink hover:bg-oirie-sage/40 transition-colors">Copy</button>
+                            <button onclick="rbClearBox('expected-input')" title="Empty this box" class="px-2.5 py-1.5 bg-white border border-oirie-line text-[10px] font-bold uppercase tracking-[0.08em] text-oirie-muted hover:bg-[#F5E9E9] hover:text-[#8A3B3B] transition-colors">Clear</button>
+                        </div>
                     </div>
                     <textarea id="expected-input" rows="10" spellcheck="false" class="flex-1 w-full bg-white p-4 font-mono text-[13px] leading-[1.6] text-oirie-ink focus:outline-none resize-none" placeholder="Paste the canonical expected output here. Exact whitespace, newlines, punctuation preserved."></textarea>
                     <div class="px-4 py-2 border-t border-oirie-line bg-oirie-bg/60">
@@ -137,9 +142,14 @@
 
                 <!-- Actual -->
                 <div class="flex flex-col">
-                    <div class="px-4 py-2.5 border-b border-oirie-line bg-[#FAFBF6] flex items-center justify-between">
+                    <div class="px-4 py-2.5 border-b border-oirie-line bg-[#FAFBF6] flex items-center justify-between gap-3">
                         <span class="text-[11px] font-bold tracking-[0.14em] uppercase text-oirie-ink">Actual · Model Output</span>
-                        <span id="actual-meta" class="text-[10px] font-mono text-oirie-muted">0 chars · 1 line</span>
+                        <div class="flex items-center gap-1.5">
+                            <span id="actual-meta" class="text-[10px] font-mono text-oirie-muted mr-1">0 chars · 1 line</span>
+                            <button onclick="rbPasteInto('actual-input')" title="Paste from clipboard" class="px-2.5 py-1.5 bg-white border border-oirie-line text-[10px] font-bold uppercase tracking-[0.08em] text-oirie-ink hover:bg-oirie-sage/40 transition-colors">Paste</button>
+                            <button onclick="rbCopyFrom('actual-input')" title="Copy all text in this box" class="px-2.5 py-1.5 bg-white border border-oirie-line text-[10px] font-bold uppercase tracking-[0.08em] text-oirie-ink hover:bg-oirie-sage/40 transition-colors">Copy</button>
+                            <button onclick="rbClearBox('actual-input')" title="Empty this box" class="px-2.5 py-1.5 bg-white border border-oirie-line text-[10px] font-bold uppercase tracking-[0.08em] text-oirie-muted hover:bg-[#F5E9E9] hover:text-[#8A3B3B] transition-colors">Clear</button>
+                        </div>
                     </div>
                     <textarea id="actual-input" rows="10" spellcheck="false" class="flex-1 w-full bg-white p-4 font-mono text-[13px] leading-[1.6] text-oirie-ink focus:outline-none resize-none" placeholder="Paste the actual model response here. Must be verbatim — no trimming, no reformatting."></textarea>
                     <div class="px-4 py-2 border-t border-oirie-line bg-oirie-bg/60">
@@ -335,6 +345,41 @@
             rbSha256(a).then(h => {
                 document.getElementById('actual-hash').textContent = a ? h : '— empty —';
             });
+        }
+
+        /* ---------- clipboard helpers ---------- */
+
+        async function rbPasteInto(id) {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (typeof text !== 'string') return;
+                document.getElementById(id).value = text;
+                updateMeta();
+                updateReadiness();
+                showToast(text ? 'Pasted from clipboard' : 'Clipboard is empty');
+            } catch (err) {
+                showToast('Clipboard blocked. Click the box, press Ctrl/Cmd + V');
+            }
+        }
+
+        async function rbCopyFrom(id) {
+            const el = document.getElementById(id);
+            if (!el.value) { showToast('Box is empty'); return; }
+            el.select();
+            try {
+                await navigator.clipboard.writeText(el.value);
+                showToast('Copied to clipboard');
+            } catch (err) {
+                document.execCommand('copy');
+                showToast('Copied to clipboard');
+            }
+        }
+
+        function rbClearBox(id) {
+            document.getElementById(id).value = '';
+            updateMeta();
+            updateReadiness();
+            showToast('Cleared');
         }
 
         function updateReadiness() {
