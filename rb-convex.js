@@ -39,7 +39,7 @@
 
     /* ---------- auth ---------- */
     signUp: async function (email, password, name) {
-      const r = await client().mutation("rbAuthActions:signUp", { email, password, name: name || undefined });
+      const r = await client().action("rbAuthActions:signUp", { email, password, name: name || undefined });
       setToken(r.token);
       cacheUser({ name: r.name, email: r.email, since: new Date().toISOString() });
       return r;
