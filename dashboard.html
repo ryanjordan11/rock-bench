@@ -8,6 +8,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/convex@1.51.0/dist/browser.bundle.js"></script>
     <script src="rb-convex.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="rb-pdf.js"></script>
     <!-- Google Fonts: Inter & Newsreader (Editorial Serif) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -230,109 +232,9 @@
 
         /* ---------- Certificate document ---------- */
 
-        function rbCertificateHtml(run, user) {
-            const statusBlock = run.disputed
-                ? `<div class="status disputed">▲ DISPUTED — UNDER REVIEW</div>
-                   <p class="note"><strong>Dispute filed:</strong> ${rbFormatDateTime(run.disputedAt)} — ${rbEscape(run.disputeReason || 'No reason provided')}</p>`
-                : `<div class="status verified">✦ VERIFIED</div>`;
-
-            const verdictBlock = run.verdict === 'pass'
-                ? `<div class="verdict pass">PASS — 100% VERBATIM MATCH</div>
-                   <p class="note">Expected and actual outputs are byte-for-byte identical.</p>`
-                : `<div class="verdict fail">FAIL — VERBATIM MISMATCH</div>
-                   <p class="note">${run.totalDiffs.toLocaleString()} character difference(s) detected. First difference at 0-indexed position ${run.firstDiff}.</p>`;
-
-            const evidence = [];
-            if (run.screenshots && run.screenshots.length) {
-                evidence.push(`<p class="evline"><strong>Screenshots (${run.screenshots.length}):</strong> ${run.screenshots.map(s => rbEscape(s.name)).join(', ')}</p>`);
-            }
-            if (run.youtube) {
-                evidence.push(`<p class="evline"><strong>Run recording:</strong> <a href="${rbEscape(run.youtube)}">${rbEscape(run.youtube)}</a></p>`);
-            }
-
-            return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Rock Bench Certificate · ${rbEscape(run.id)}</title>
-<style>
-    body { margin: 0; background: #ECEDE5; font-family: Georgia, 'Times New Roman', serif; color: #121511; padding: 32px 16px; }
-    .cert { max-width: 760px; margin: 0 auto; background: #FFFFFF; border: 1px solid #121511; padding: 48px 52px; }
-    .cert-inner { border: 1px solid #DCE0D1; padding: 36px 40px; }
-    .brand { font-family: Arial, sans-serif; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: bold; }
-    .brand span { color: #457622; }
-    h1 { font-size: 30px; font-weight: normal; margin: 18px 0 4px; }
-    .cid { font-family: 'Courier New', monospace; font-size: 11px; color: #5C6358; margin-bottom: 26px; }
-    .verdict { font-family: Arial, sans-serif; font-size: 19px; font-weight: bold; padding: 14px 18px; margin: 10px 0 6px; }
-    .verdict.pass { background: #E8F2D6; color: #2E5215; border: 1px solid #C9DCAC; }
-    .verdict.fail { background: #F9E2E0; color: #8C1D18; border: 1px solid #E5B8B4; }
-    .status { display: inline-block; font-family: Arial, sans-serif; font-size: 11px; font-weight: bold; letter-spacing: 0.1em; padding: 5px 12px; margin-top: 14px; }
-    .status.verified { background: #B9F227; color: #142600; }
-    .status.disputed { background: #F5E9C8; color: #7A5A10; border: 1px solid #E2CE93; }
-    .note { font-size: 13px; color: #5C6358; margin: 6px 0 0; line-height: 1.5; }
-    h2 { font-family: Arial, sans-serif; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #5C6358; border-bottom: 1px solid #DCE0D1; padding-bottom: 6px; margin: 30px 0 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    td { padding: 5px 0; vertical-align: top; }
-    td.k { color: #5C6358; width: 200px; }
-    td.v { font-family: 'Courier New', monospace; font-size: 12px; word-break: break-all; }
-    .evline { font-size: 13px; margin: 4px 0; line-height: 1.5; word-break: break-all; }
-    .foot { margin-top: 34px; border-top: 1px solid #DCE0D1; padding-top: 14px; font-size: 11px; color: #5C6358; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    @media print { body { background: #FFFFFF; padding: 0; } .cert { border: none; max-width: none; } }
-</style>
-</head>
-<body>
-<div class="cert"><div class="cert-inner">
-    <div class="brand">✦ ROCK <span>BENCH</span></div>
-    <h1>Certificate of Deterministic Verification</h1>
-    <div class="cid">Certificate ID ${rbEscape(run.id)} · Issued ${rbFormatDateTime(run.createdAtISO)} (local time)</div>
-
-    ${verdictBlock}
-    ${statusBlock}
-
-    <h2>Evaluator</h2>
-    <table>
-        <tr><td class="k">Name</td><td class="v">${rbEscape(user.name)}</td></tr>
-        <tr><td class="k">Email</td><td class="v">${rbEscape(user.email)}</td></tr>
-        <tr><td class="k">Model under test</td><td class="v">${rbEscape(run.model)}</td></tr>
-    </table>
-
-    <h2>Measurement</h2>
-    <table>
-        <tr><td class="k">Expected length</td><td class="v">${run.expectedLen.toLocaleString()} characters${run.expectedBytes != null ? ` · ${run.expectedBytes.toLocaleString()} bytes` : ''}</td></tr>
-        <tr><td class="k">Actual length</td><td class="v">${run.actualLen.toLocaleString()} characters${run.actualBytes != null ? ` · ${run.actualBytes.toLocaleString()} bytes` : ''}</td></tr>
-        <tr><td class="k">Differences</td><td class="v">${run.totalDiffs.toLocaleString()}</td></tr>
-        <tr><td class="k">First difference</td><td class="v">${run.firstDiff === null ? '— none —' : '0-indexed position ' + run.firstDiff + ' (1-indexed ' + (run.firstDiff + 1) + ')'}</td></tr>
-    </table>
-
-    <h2>Cryptographic Proof (SHA-256)</h2>
-    <table>
-        <tr><td class="k">Expected hash</td><td class="v">${rbEscape(run.expectedHash)}</td></tr>
-        <tr><td class="k">Actual hash</td><td class="v">${rbEscape(run.actualHash)}</td></tr>
-    </table>
-
-    <h2>Evidence</h2>
-    ${evidence.length ? evidence.join('') : '<p class="note">No evidence attachments recorded.</p>'}
-
-    <div class="foot">
-        <span>Deterministic byte-for-byte comparison · No AI judgment</span>
-        <span>Reproducible testing. Objective results. Open evaluation.</span>
-    </div>
-</div></div>
-</body>
-</html>`;
-        }
-
         function rbDownloadCertificate(run, user) {
-            const blob = new Blob([rbCertificateHtml(run, user)], { type: 'text/html' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `rockbench-certificate-${run.id}.html`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 2000);
-            showToast('Certificate downloaded');
+            RBPdf.certificate(run, user);
+            showToast('Certificate PDF downloaded');
         }
 
         /* ---------- Run rendering ---------- */
@@ -395,8 +297,8 @@
                     <div><span class="text-oirie-muted">First diff:</span> <span class="font-mono">${run.firstDiff === null ? '—' : '@' + run.firstDiff}</span></div>
                 </div>
 
-                <p class="text-[11px] font-mono text-oirie-muted mt-2.5 break-all bg-oirie-bg/70 border border-oirie-line px-2.5 py-1.5">
-                    Expected ${rbEscape(run.expectedHash.slice(0, 24))}… · Actual ${rbEscape(run.actualHash.slice(0, 24))}…
+                <p class="text-[11px] font-mono text-oirie-muted mt-2.5 break-all bg-oirie-bg/70 border border-oirie-line px-2.5 py-1.5 leading-relaxed">
+                    Expected ${rbEscape(run.expectedHash)}<br>Actual ${rbEscape(run.actualHash)}
                 </p>
 
                 <p class="text-xs text-oirie-ink mt-2.5 leading-relaxed">${rbEscape(run.snippet)}</p>

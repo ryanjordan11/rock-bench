@@ -8,6 +8,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/convex@1.51.0/dist/browser.bundle.js"></script>
     <script src="rb-convex.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="rb-pdf.js"></script>
     <!-- Google Fonts: Inter & Newsreader (Editorial Serif) + JetBrains Mono for verification -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -609,94 +611,12 @@
 
         /* ---------- certificate ---------- */
 
-        function rbCertificateHtml(run, user) {
-            const statusBlock = run.disputed
-                ? `<div class="status disputed">▲ DISPUTED — UNDER REVIEW</div>`
-                : `<div class="status verified">✦ VERIFIED</div>`;
-            const verdictBlock = run.verdict === 'pass'
-                ? `<div class="verdict pass">PASS — 100% VERBATIM MATCH</div>`
-                : `<div class="verdict fail">FAIL — VERBATIM MISMATCH · ${run.totalDiffs.toLocaleString()} diff(s) · first @${run.firstDiff}</div>`;
-            return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Rock Bench Certificate · ${rbEscape(run.id)}</title>
-<style>
-    body { margin: 0; background: #ECEDE5; font-family: Georgia, serif; color: #121511; padding: 32px 16px; }
-    .cert { max-width: 760px; margin: 0 auto; background: #FFFFFF; border: 1px solid #121511; padding: 48px 52px; }
-    .cert-inner { border: 1px solid #DCE0D1; padding: 36px 40px; }
-    .brand { font-family: Arial, sans-serif; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: bold; }
-    .brand span { color: #457622; }
-    h1 { font-size: 30px; font-weight: normal; margin: 18px 0 4px; }
-    .cid { font-family: 'Courier New', monospace; font-size: 11px; color: #5C6358; margin-bottom: 26px; }
-    .verdict { font-family: Arial, sans-serif; font-size: 19px; font-weight: bold; padding: 14px 18px; margin: 10px 0; }
-    .verdict.pass { background: #E8F2D6; color: #2E5215; border: 1px solid #C9DCAC; }
-    .verdict.fail { background: #F9E2E0; color: #8C1D18; border: 1px solid #E5B8B4; }
-    .status { display: inline-block; font-family: Arial, sans-serif; font-size: 11px; font-weight: bold; letter-spacing: 0.1em; padding: 5px 12px; margin-top: 8px; }
-    .status.verified { background: #B9F227; color: #142600; }
-    h2 { font-family: Arial, sans-serif; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #5C6358; border-bottom: 1px solid #DCE0D1; padding-bottom: 6px; margin: 30px 0 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    td { padding: 5px 0; vertical-align: top; }
-    td.k { color: #5C6358; width: 200px; }
-    td.v { font-family: 'Courier New', monospace; font-size: 12px; word-break: break-all; }
-    .foot { margin-top: 34px; border-top: 1px solid #DCE0D1; padding-top: 14px; font-size: 11px; color: #5C6358; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    @media print { body { background: #FFFFFF; padding: 0; } .cert { border: none; max-width: none; } }
-</style>
-</head>
-<body>
-<div class="cert"><div class="cert-inner">
-    <div class="brand">✦ ROCK <span>BENCH</span></div>
-    <h1>Certificate of Deterministic Verification</h1>
-    <div class="cid">Certificate ID ${rbEscape(run.id)} · Issued ${new Date(run.createdAtISO).toLocaleString('en-US')} (local time)</div>
-    ${verdictBlock}
-    ${statusBlock}
-    <h2>Evaluator</h2>
-    <table>
-        <tr><td class="k">Name</td><td class="v">${rbEscape(user.name)}</td></tr>
-        <tr><td class="k">Email</td><td class="v">${rbEscape(user.email)}</td></tr>
-        <tr><td class="k">Prompt given</td><td class="v">${run.prompt ? rbEscape(run.prompt) : '—'}</td></tr>
-        <tr><td class="k">Model under test</td><td class="v">${rbEscape(run.model)}</td></tr>
-    </table>
-    <h2>Measurement</h2>
-    <table>
-        <tr><td class="k">Expected length</td><td class="v">${run.expectedLen.toLocaleString()} characters${run.expectedBytes != null ? ` · ${run.expectedBytes.toLocaleString()} bytes` : ''}</td></tr>
-        <tr><td class="k">Actual length</td><td class="v">${run.actualLen.toLocaleString()} characters${run.actualBytes != null ? ` · ${run.actualBytes.toLocaleString()} bytes` : ''}</td></tr>
-        <tr><td class="k">Differences</td><td class="v">${run.totalDiffs.toLocaleString()}</td></tr>
-        <tr><td class="k">First difference</td><td class="v">${run.firstDiff === null ? '— none —' : '0-indexed position ' + run.firstDiff + ' (1-indexed ' + (run.firstDiff + 1) + ')'}</td></tr>
-    </table>
-    <h2>Cryptographic Proof (SHA-256)</h2>
-    <table>
-        <tr><td class="k">Expected hash</td><td class="v">${rbEscape(run.expectedHash)}</td></tr>
-        <tr><td class="k">Actual hash</td><td class="v">${rbEscape(run.actualHash)}</td></tr>
-    </table>
-    <h2>Evidence</h2>
-    <table>
-        <tr><td class="k">Screenshots</td><td class="v">${run.screenshots && run.screenshots.length ? run.screenshots.map(s => rbEscape(s.name)).join(', ') : '— none —'}</td></tr>
-        <tr><td class="k">Run recording</td><td class="v"><a href="${rbEscape(run.youtube)}">${rbEscape(run.youtube)}</a></td></tr>
-    </table>
-    <div class="foot">
-        <span>Deterministic byte-for-byte comparison · No AI judgment</span>
-        <span>Reproducible testing. Objective results. Open evaluation.</span>
-    </div>
-</div></div>
-</body>
-</html>`;
-        }
-
         function downloadCert() {
             const run = window.__lastRun;
             const user = rbGetUser();
             if (!run || !user) return;
-            const blob = new Blob([rbCertificateHtml(run, user)], { type: 'text/html' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `rockbench-certificate-${run.id}.html`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 2000);
-            showToast('Certificate downloaded');
+            RBPdf.certificate(run, user);
+            showToast('Certificate PDF downloaded');
         }
 
         /* ---------- batch tracker (server-side, survives refresh and devices) ---------- */
@@ -727,81 +647,13 @@
             rbRenderBatch();
         }
 
-        function rbBatchReportHtml(b, user, runs) {
-            const rows = runs.map((r, i) => `
-                <tr>
-                    <td class="n">${i + 1}</td>
-                    <td>${new Date(r.createdAtISO).toLocaleString()}</td>
-                    <td>${rbEscape(r.model || '—')}</td>
-                    <td class="${r.verdict === 'pass' ? 'p' : 'f'}">${r.verdict === 'pass' ? 'PASS' : 'FAIL'}</td>
-                    <td class="num">${r.expectedLen.toLocaleString()} / ${r.actualLen.toLocaleString()}</td>
-                    <td class="num">${(r.expectedBytes != null ? r.expectedBytes.toLocaleString() : '—')} / ${(r.actualBytes != null ? r.actualBytes.toLocaleString() : '—')}</td>
-                    <td class="num">${r.totalDiffs.toLocaleString()}</td>
-                </tr>`).join('');
-            return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Rock Bench Batch Report</title>
-<style>
-    body { font-family: Georgia, 'Times New Roman', serif; color: #121511; background: #F4F5ED; margin: 0; padding: 48px 24px; }
-    .sheet { max-width: 860px; margin: 0 auto; background: #fff; border: 1px solid #DCE0D1; padding: 48px; }
-    .brand { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #457622; font-weight: bold; }
-    h1 { font-size: 26px; margin: 10px 0 4px; }
-    .sub { font-size: 12px; color: #6b7166; margin-bottom: 28px; }
-    .totals { display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 28px; }
-    .totals div { border: 1px solid #DCE0D1; padding: 12px 18px; }
-    .totals .k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: #6b7166; }
-    .totals .v { font-size: 20px; font-weight: bold; margin-top: 4px; }
-    table { width: 100%; border-collapse: collapse; font-family: Menlo, Consolas, monospace; font-size: 11px; }
-    th { text-align: left; border-bottom: 2px solid #121511; padding: 8px 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; }
-    td { border-bottom: 1px solid #DCE0D1; padding: 8px 6px; }
-    td.n { color: #6b7166; }
-    td.num { text-align: right; font-variant-numeric: tabular-nums; }
-    td.p { color: #457622; font-weight: bold; }
-    td.f { color: #A03B3B; font-weight: bold; }
-    .foot { margin-top: 28px; font-size: 11px; color: #6b7166; }
-</style>
-</head>
-<body>
-<div class="sheet">
-    <div class="brand">Rock Bench · Batch Report</div>
-    <h1>${b.done} run${b.done === 1 ? '' : 's'} · ${b.pass} pass · ${b.fail} fail</h1>
-    <div class="sub">Started ${new Date(b.startedAtISO).toLocaleString()} · Evaluator: ${rbEscape(user ? (user.name || user.email || 'Unknown') : 'Unknown')}</div>
-    <div class="totals">
-        <div><div class="k">Runs</div><div class="v">${b.done} / ${b.target}</div></div>
-        <div><div class="k">Pass</div><div class="v">${b.pass}</div></div>
-        <div><div class="k">Fail</div><div class="v">${b.fail}</div></div>
-        <div><div class="k">Total chars verified</div><div class="v">${b.totalChars.toLocaleString()}</div></div>
-        <div><div class="k">Total bytes verified</div><div class="v">${b.totalBytes.toLocaleString()}</div></div>
-    </div>
-    <table>
-        <thead>
-            <tr><th>#</th><th>Time</th><th>Model</th><th>Verdict</th><th style="text-align:right">Chars E / A</th><th style="text-align:right">Bytes E / A</th><th style="text-align:right">Diffs</th></tr>
-        </thead>
-        <tbody>${rows || '<tr><td colspan="7">No runs in this batch.</td></tr>'}</tbody>
-    </table>
-    <div class="foot">Verbatim match = PASS, anything else = FAIL. SHA-256 fingerprints for every run are on each run's certificate.</div>
-</div>
-</body>
-</html>`;
-        }
-
         async function downloadBatchReport() {
             const b = rbBatchCache;
             if (!b || !b.runIds.length) { showToast('No batch runs to report yet'); return; }
             const all = await RB.getMyRuns();
             const runs = b.runIds.map(id => all.find(r => r.id === id)).filter(Boolean);
-            const blob = new Blob([rbBatchReportHtml(b, rbGetUser(), runs)], { type: 'text/html' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `rockbench-batch-report-${new Date(b.startedAtISO).toISOString().slice(0, 10)}.html`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 2000);
-            showToast('Batch report downloaded');
+            RBPdf.batchReport(b, rbGetUser(), runs);
+            showToast('Batch report PDF downloaded');
         }
 
         function rbRenderBatch() {
