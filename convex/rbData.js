@@ -44,11 +44,10 @@ export const recordRun = mutation({
         done,
         pass: batch.pass + (isPass ? 1 : 0),
         fail: batch.fail + (isPass ? 0 : 1),
-        totalChars: batch.totalChars + fields.expectedLen + fields.actualLen,
+        totalChars: batch.totalChars + fields.expectedLen,
         totalBytes:
           batch.totalBytes +
-          (fields.expectedBytes || 0) +
-          (fields.actualBytes || 0),
+          (fields.expectedBytes || 0),
         runIds: [...batch.runIds, runId],
         complete: done >= batch.target,
       });
