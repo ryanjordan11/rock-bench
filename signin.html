@@ -133,15 +133,98 @@
     </main>
 
     <!-- Bottom Status Bar -->
-    <footer class="w-full border-t border-oirie-line bg-oirie-bg px-4 sm:px-8 py-4 text-xs text-oirie-muted">
-        <div class="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-                <span class="font-bold text-oirie-ink">Rock Bench</span>
-                <span>— <em>Reproducible testing. Objective results. Open evaluation.</em></span>
+    <footer class="w-full border-t border-oirie-line bg-oirie-bg">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-8 pt-14 pb-12">
+            <div class="grid gap-10 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
+                <!-- Brand blurb -->
+                <div>
+                    <a href="index.html" class="inline-flex items-center gap-2 focus:outline-none group">
+                        <svg class="w-4 h-4 text-oirie-ink transition-transform duration-300 group-hover:rotate-45" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+                        </svg>
+                        <span class="font-sans font-bold text-[19px] tracking-[-0.04em] text-oirie-ink">Rock Bench</span>
+                    </a>
+                    <p class="mt-4 text-[13px] leading-relaxed text-oirie-muted max-w-[250px]">
+                        Reproducible testing. Objective results. Open evaluation. Measuring AI memory through verifiable, deterministic benchmarks.
+                    </p>
+                    <div class="mt-5 flex items-center gap-2">
+                        <a href="#" aria-label="Rock Bench on X" class="w-9 h-9 grid place-items-center border border-oirie-line text-oirie-muted hover:text-oirie-ink hover:border-oirie-ink transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </a>
+                        <a href="#" aria-label="Rock Bench on GitHub" class="w-9 h-9 grid place-items-center border border-oirie-line text-oirie-muted hover:text-oirie-ink hover:border-oirie-ink transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+                        </a>
+                        <a href="#" aria-label="Rock Bench on LinkedIn" class="w-9 h-9 grid place-items-center border border-oirie-line text-oirie-muted hover:text-oirie-ink hover:border-oirie-ink transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.55V9h3.57v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.72V1.72C24 .77 23.21 0 22.23 0z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Product -->
+                <div>
+                    <h3 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-ink">Product</h3>
+                    <ul class="mt-4 space-y-2.5 text-[13px] text-oirie-muted">
+                        <li><a href="tool.html" class="hover:text-oirie-ink transition-colors">Run a Benchmark</a></li>
+                        <li><a href="leaderboard.html" class="hover:text-oirie-ink transition-colors">Leaderboard</a></li>
+                        <li><a href="dashboard.html" class="hover:text-oirie-ink transition-colors">Dashboard</a></li>
+                        <li><a href="signup.html" class="hover:text-oirie-ink transition-colors">Get Started</a></li>
+                    </ul>
+                </div>
+
+                <!-- Resources -->
+                <div>
+                    <h3 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-ink">Resources</h3>
+                    <ul class="mt-4 space-y-2.5 text-[13px] text-oirie-muted">
+                        <li><a href="index.html" class="hover:text-oirie-ink transition-colors">Overview</a></li>
+                        <li><a href="#" class="hover:text-oirie-ink transition-colors">Methodology</a></li>
+                        <li><a href="#" class="hover:text-oirie-ink transition-colors">Documentation</a></li>
+                        <li><a href="#" class="hover:text-oirie-ink transition-colors">Deterministic Ledger</a></li>
+                    </ul>
+                </div>
+
+                <!-- Company -->
+                <div>
+                    <h3 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-ink">Company</h3>
+                    <ul class="mt-4 space-y-2.5 text-[13px] text-oirie-muted">
+                        <li><a href="#" class="hover:text-oirie-ink transition-colors">About</a></li>
+                        <li><a href="#" class="hover:text-oirie-ink transition-colors">Blog</a></li>
+                        <li><a href="#" class="hover:text-oirie-ink transition-colors">Contact</a></li>
+                        <li><a href="#" class="hover:text-oirie-ink transition-colors">Careers</a></li>
+                    </ul>
+                </div>
+
+                <!-- Legal -->
+                <div>
+                    <h3 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-ink">Legal</h3>
+                    <ul class="mt-4 space-y-2.5 text-[13px] text-oirie-muted">
+                        <li><a href="#" class="hover:text-oirie-ink transition-colors">Privacy</a></li>
+                        <li><a href="#" class="hover:text-oirie-ink transition-colors">Terms</a></li>
+                        <li><a href="#" class="hover:text-oirie-ink transition-colors">Security</a></li>
+                    </ul>
+                </div>
             </div>
-            <div class="flex items-center gap-2">
-                <span class="px-2.5 py-1 bg-white border border-oirie-line text-[11px] font-medium text-oirie-ink">✦ Deterministic Ledger</span>
-                <span class="px-2.5 py-1 bg-white border border-oirie-line text-[11px] font-semibold text-oirie-ink">▲ Open Leaderboard</span>
+        </div>
+
+        <!-- Giant gradient wordmark -->
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-8 overflow-hidden">
+            <div class="font-sans font-black uppercase leading-[0.82] tracking-[-0.045em] text-center select-none whitespace-nowrap"
+                 style="font-size: clamp(3rem, 15vw, 13rem); background: linear-gradient(to bottom, #121511 0%, #121511 28%, rgba(18,21,17,0.55) 68%, rgba(18,21,17,0) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;">
+                Rock Bench
+            </div>
+        </div>
+
+        <!-- Bottom bar -->
+        <div class="border-t border-oirie-line">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-oirie-muted">
+                <p>&copy; 2026 Rock Bench. All rights reserved.</p>
+                <div class="flex items-center gap-5">
+                    <a href="#" class="hover:text-oirie-ink transition-colors">Privacy</a>
+                    <a href="#" class="hover:text-oirie-ink transition-colors">Terms</a>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-oirie-forest"></span>
+                        All systems operational
+                    </span>
+                </div>
             </div>
         </div>
     </footer>
