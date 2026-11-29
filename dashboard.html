@@ -137,6 +137,7 @@
                                 <span class="bg-oirie-lime text-oirie-ink px-1.5 py-0.5 font-bold">↗</span>
                             </a>
                             <a href="logout.html" class="px-4 py-2.5 border border-oirie-line text-xs font-medium text-oirie-ink hover:bg-oirie-bg">Sign Out</a>
+                            <a id="admin-link" href="admin.html" class="hidden px-4 py-2.5 bg-oirie-forest text-white text-xs font-medium hover:bg-oirie-forestDark transition-colors">Admin</a>
                         </div>
                     </div>
 
@@ -431,6 +432,9 @@
 
             const feed = document.getElementById('run-feed');
             feed.innerHTML = runs.map(runCardHtml).join('');
+
+            const adminEl = document.getElementById('admin-link');
+            if (adminEl) adminEl.classList.toggle('hidden', !(user && user.isAdmin));
             document.getElementById('run-empty').classList.toggle('hidden', runs.length > 0);
         }
 
