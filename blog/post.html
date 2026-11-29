@@ -95,8 +95,9 @@
             </a>
             <div class="hidden md:flex items-center h-full border-l border-oirie-line">
                 <a href="../index.html" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink hover:bg-black/[0.03] transition-colors flex items-center">Home</a>
-                <a href="dashboard.html" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink border-l border-oirie-line hover:bg-black/[0.03] transition-colors flex items-center">Dashboard</a>
+                <a href="../dashboard.html" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink border-l border-oirie-line hover:bg-black/[0.03] transition-colors flex items-center">Dashboard</a>
                 <a href="../blog.html" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink border-l border-oirie-line hover:bg-black/[0.03] transition-colors flex items-center">Blog</a>
+                <a href="../signup.html" class="h-full px-5 text-[13px] font-medium bg-oirie-ink text-white hover:bg-[#262c24] transition-colors flex items-center">Get Started</a>
             </div>
             <button onclick="toggleMobileMenu()" class="md:hidden px-4 h-full flex items-center justify-center text-oirie-ink border-l border-oirie-line" aria-label="Toggle Menu">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -106,8 +107,11 @@
         </div>
         <div id="mobile-menu" class="hidden md:hidden border-t border-oirie-line bg-oirie-bg divide-y divide-oirie-line">
             <a href="../index.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Home</a>
-            <a href="dashboard.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Dashboard</a>
+            <a href="../dashboard.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Dashboard</a>
             <a href="../blog.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Blog</a>
+            <a href="../tool.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Run a Benchmark</a>
+            <a href="../leaderboard.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Explore the Leaderboard</a>
+            <a href="../signup.html" class="block w-full text-left px-5 py-3 text-sm font-semibold bg-oirie-ink text-white">Get Started</a>
         </div>
     </header>
 
@@ -136,6 +140,19 @@
                 <div id="post-body" class="max-w-[680px] mx-auto font-serif text-[18px] sm:text-[20px] leading-[1.7] text-oirie-ink/90 blog-body"></div>
             </div>
         </article>
+
+        <!-- More from the blog -->
+        <section id="more-posts" class="border-t border-oirie-line bg-oirie-bg">
+            <div class="px-4 sm:px-8 py-14 sm:py-20">
+                <div class="max-w-[1280px] mx-auto">
+                    <div class="flex flex-wrap items-end justify-between gap-3 mb-8">
+                        <h2 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-ink">More from the blog</h2>
+                        <a href="../blog.html" class="text-[12px] font-semibold text-oirie-forestDark hover:text-oirie-forest transition-colors">All posts →</a>
+                    </div>
+                    <div id="more-posts-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- Footer -->
@@ -244,6 +261,10 @@
             const m = (e && e.message) ? String(e.message) : String(e);
             return m.replace(/^Uncaught Error: /, "").replace(/^Error: /, "");
         }
+        function esc(s) {
+            const str = s == null ? "" : String(s);
+            return str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        }
         function fmtDate(ts) {
             if (ts == null || ts === undefined) return "—";
             const d = new Date(ts);
@@ -285,9 +306,33 @@
                     '<span>·</span>' +
                     '<a href="../blog.html" class="text-oirie-ink font-semibold hover:text-oirie-forestDark transition-colors">← All posts</a>';
                 body.innerHTML = window.DOMPurify ? DOMPurify.sanitize(post.bodyHtml || "", SANITIZE_OPTS) : (post.bodyHtml || "");
+                renderMorePosts(post.slug);
             } catch (e) {
                 body.innerHTML = '<p>Could not load this post. <a href="../blog.html">Back to all posts</a>.</p>';
+                renderMorePosts(null);
             }
+        }
+
+        function moreCardHTML(p) {
+            return '<a href="post.html?slug=' + encodeURIComponent(p.slug) + '" class="group flex flex-col bg-oirie-surface border border-oirie-line p-6 sm:p-7 hover:border-oirie-ink/30 transition-colors">' +
+                '<div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-forestDark">' + esc(p.category || "Field notes") + '</div>' +
+                '<h3 class="mt-3 font-serif font-normal text-[24px] leading-[1.12] tracking-[-0.02em] text-oirie-ink group-hover:text-oirie-forestDark transition-colors">' + esc(p.title) + '</h3>' +
+                '<p class="mt-3 text-[13px] leading-[1.6] text-oirie-muted flex-grow">' + esc(p.excerpt || "") + '</p>' +
+                '<div class="mt-5 text-[12px] text-oirie-muted">' + fmtDate(p.publishedAt || p.updatedAt) + '</div>' +
+                '</a>';
+        }
+
+        async function renderMorePosts(currentSlug) {
+            const grid = document.getElementById("more-posts-grid");
+            if (!grid) return;
+            let posts = [];
+            try { posts = (await RB.listPublished()) || []; } catch (e) { posts = []; }
+            const others = posts.filter((p) => (p && p.slug) !== currentSlug).slice(0, 3);
+            if (!others.length) {
+                grid.innerHTML = '<div class="col-span-full py-10 text-center text-[14px] text-oirie-muted">No other posts yet — check back soon.</div>';
+                return;
+            }
+            grid.innerHTML = others.map(moreCardHTML).join("");
         }
 
         window.toggleMobileMenu = function () {
