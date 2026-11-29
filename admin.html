@@ -335,6 +335,7 @@
 
                     <!-- Editor -->
                     <div id="editor-panel" class="hidden mt-10">
+                        <input type="hidden" id="post-id" value="">
                         <div class="bg-oirie-surface border border-oirie-line p-6 sm:p-8">
                             <div class="flex items-center justify-between">
                                 <h2 id="editor-title" class="font-serif text-[24px] sm:text-[28px] text-oirie-ink">New post</h2>
@@ -861,6 +862,12 @@
         });
 
         document.addEventListener("DOMContentLoaded", boot);
+
+        /* expose handlers used by inline onclick attributes */
+        window.newPost = newPost;
+        window.openEditor = openEditor;
+        window.closeEditor = closeEditor;
+        window.savePost = savePost;
     })();
     </script>
 
