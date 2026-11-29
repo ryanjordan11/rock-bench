@@ -168,6 +168,31 @@
       try { localStorage.setItem(IMPORT_FLAG, "1"); } catch (e) { /* ignore */ }
       return n;
     },
+
+    /* ---------- public blog ---------- */
+    listPublished: async function () {
+      try { return (await client().query("rbData:listPublished", {})) || []; }
+      catch (e) { return []; }
+    },
+    getPostBySlug: async function (slug) {
+      try { return await client().query("rbData:getPostBySlug", { slug }); }
+      catch (e) { return null; }
+    },
+
+    /* ---------- admin ---------- */
+    adminOverview: async function () { return await client().query("rbAdmin:overview", { token: getToken() }); },
+    adminListUsers: async function () { return await client().query("rbAdmin:listUsers", { token: getToken() }); },
+    adminSetUserAdmin: async function (userId, isAdmin) { return await client().mutation("rbAdmin:setUserAdmin", { token: getToken(), userId, isAdmin }); },
+    adminListRuns: async function () { return await client().query("rbAdmin:listRuns", { token: getToken() }); },
+    adminListBatches: async function () { return await client().query("rbAdmin:listBatches", { token: getToken() }); },
+    adminResolveDispute: async function (runId) { return await client().mutation("rbAdmin:resolveDispute", { token: getToken(), runId }); },
+    adminListPosts: async function () { return await client().query("rbAdmin:listPosts", { token: getToken() }); },
+    adminCreatePost: async function (post) { return await client().mutation("rbAdmin:createPost", { token: getToken(), ...post }); },
+    adminUpdatePost: async function (post) { return await client().mutation("rbAdmin:updatePost", { token: getToken(), ...post }); },
+    adminDeletePost: async function (id) { return await client().mutation("rbAdmin:deletePost", { token: getToken(), id }); },
+    adminSetPostStatus: async function (id, status, publishedAt) { return await client().mutation("rbAdmin:setPostStatus", { token: getToken(), id, status, publishedAt }); },
+    adminGenerateUploadUrl: async function (mimeType, name) { const r = await client().mutation("rbAdmin:generateUploadUrl", { token: getToken(), mimeType, name }); return r.url; },
+    adminGetImageUrl: async function (storageId) { const r = await client().mutation("rbAdmin:getImageUrl", { token: getToken(), storageId }); return r.url; },
   };
 
   window.RB = RB;

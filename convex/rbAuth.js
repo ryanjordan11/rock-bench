@@ -27,8 +27,9 @@ export const createSessionForNewUser = internalMutation({
     name: v.string(),
     token: v.string(),
     now: v.number(),
+    isAdmin: v.optional(v.boolean()),
   },
-  handler: async (ctx, { email, passwordHash, passwordSalt, name, token, now }) => {
+  handler: async (ctx, { email, passwordHash, passwordSalt, name, token, now, isAdmin }) => {
     const existing = await ctx.db
       .query("users")
       .withIndex("by_email", (q) => q.eq("email", email))
@@ -40,6 +41,7 @@ export const createSessionForNewUser = internalMutation({
       passwordSalt,
       name,
       createdAt: now,
+      isAdmin: isAdmin === true,
     });
     await ctx.db.insert("sessions", {
       token,
@@ -47,6 +49,14 @@ export const createSessionForNewUser = internalMutation({
       createdAt: now,
       expiresAt: now + SESSION_DAYS * DAY_MS,
     });
+    return "ok";
+  },
+});
+
+export const patchUser = internalMutation({
+  args: { userId: v.id("users"), isAdmin: v.optional(v.boolean()) },
+  handler: async (ctx, { userId, isAdmin }) => {
+    await ctx.db.patch(userId, { isAdmin });
     return "ok";
   },
 });
@@ -95,6 +105,12 @@ export const me = query({
     if (!session || session.expiresAt < Date.now()) return null;
     const user = await ctx.db.get(session.userId);
     if (!user) return null;
-    return { name: user.name, email: user.email, createdAt: user.createdAt };
+    return {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      createdAt: user.createdAt,
+      isAdmin: user.isAdmin === true,
+    };
   },
 });

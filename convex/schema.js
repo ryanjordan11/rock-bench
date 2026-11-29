@@ -8,6 +8,7 @@ export default defineSchema({
     passwordSalt: v.string(),
     name: v.string(),
     createdAt: v.number(),
+    isAdmin: v.optional(v.boolean()),
   }).index("by_email", ["email"]),
 
   sessions: defineTable({
@@ -57,4 +58,17 @@ export default defineSchema({
     startedAt: v.number(),
     complete: v.boolean(),
   }).index("by_user", ["userId"]),
+
+  blogs: defineTable({
+    authorId: v.id("users"),
+    title: v.string(),
+    slug: v.string(),
+    excerpt: v.optional(v.string()),
+    bodyHtml: v.string(),
+    category: v.optional(v.string()),
+    status: v.string(),
+    publishedAt: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_slug", ["slug"]).index("by_status", ["status"]),
 });

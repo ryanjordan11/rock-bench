@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as rbAdmin from "../rbAdmin.js";
 import type * as rbAuth from "../rbAuth.js";
 import type * as rbAuthActions from "../rbAuthActions.js";
 import type * as rbData from "../rbData.js";
@@ -19,6 +20,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  rbAdmin: typeof rbAdmin;
   rbAuth: typeof rbAuth;
   rbAuthActions: typeof rbAuthActions;
   rbData: typeof rbData;

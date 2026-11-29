@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — Rock Bench</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Newsreader (Editorial Serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Newsreader', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        oirie: {
+                            bg: '#F4F5ED',
+                            panel: '#F8F9F2',
+                            surface: '#FFFFFF',
+                            ink: '#121511',
+                            muted: '#5C6358',
+                            line: '#DCE0D1',
+                            lime: '#B9F227',
+                            limeText: '#142600',
+                            forest: '#457622',
+                            forestDark: '#2E5215',
+                            sage: '#E8F2D6'
+                        }
+                    },
+                    boxShadow: {
+                        'ui': '0 24px 60px -15px rgba(18, 21, 17, 0.22)',
+                        'flat': 'none'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .oirie-grain-backdrop {
+            background-color: #2f5718;
+            background-image:
+                radial-gradient(ellipse 65% 85% at 46% 32%, rgba(196, 245, 36, 0.88) 0%, rgba(132, 196, 28, 0.45) 45%, transparent 75%),
+                radial-gradient(ellipse 50% 70% at 86% 25%, rgba(186, 238, 34, 0.65) 0%, rgba(65, 118, 34, 0.2) 55%, transparent 80%),
+                radial-gradient(ellipse 75% 90% at 15% 65%, rgba(26, 52, 12, 0.9) 0%, rgba(56, 102, 27, 0.5) 55%, transparent 85%),
+                linear-gradient(120deg, #1b360d 0%, #4d7e24 38%, #c6f624 58%, #325b18 82%, #19320c 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .oirie-grain-backdrop::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: 0.22;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.45) 0.65px, transparent 0.65px),
+                              radial-gradient(rgba(10, 20, 5, 0.55) 0.65px, transparent 0.65px);
+            background-size: 4px 4px;
+            background-position: 0 0, 2px 2px;
+        }
+        .admin-tab { cursor: pointer; transition: background-color .15s, color .15s; }
+        .tool-btn { padding: 5px 8px; font-size: 12px; color: #121511; border: 1px solid transparent; white-space: nowrap; }
+        .tool-btn:hover { background: #FFFFFF; border-color: #DCE0D1; }
+        .editor-content h2 { font-size: 30px; margin-top: 1.8rem; margin-bottom: 0.6rem; font-weight: 500; line-height: 1.15; }
+        .editor-content h3 { font-size: 24px; margin-top: 1.6rem; margin-bottom: 0.5rem; font-weight: 500; line-height: 1.2; }
+        .editor-content blockquote { border-left: 2px solid #457622; padding-left: 1rem; margin: 1.5rem 0; font-size: 1.25em; font-style: italic; }
+        .editor-content pre { background: #F4F5ED; padding: 0.85rem; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; border: 1px solid #DCE0D1; border-radius: 0.5rem; margin: 1.5rem 0; }
+        .editor-content pre code { background: none; padding: 0; font-size: inherit; }
+        .editor-content img { max-width: 100%; height: auto; margin: 1rem 0; }
+        .editor-content iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; margin: 1.5rem 0; background: #000; }
+        .editor-content table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 1.5rem 0; }
+        .editor-content th, .editor-content td { border: 1px solid #DCE0D1; padding: 0.5rem; text-align: left; }
+        .editor-content th { background: #F8F9F2; }
+        .editor-content ul, .editor-content ol { padding-left: 1.5rem; margin: 1rem 0; }
+        .editor-content li { margin-bottom: 0.35rem; }
+        .editor-content a { color: #457622; text-decoration: underline; }
+        .editor-content p { margin-bottom: 1rem; }
+        .blog-body h2 { font-size: 30px; margin-top: 2rem; margin-bottom: 0.7rem; font-weight: 500; line-height: 1.15; }
+        .blog-body h3 { font-size: 23px; margin-top: 1.6rem; margin-bottom: 0.5rem; font-weight: 500; line-height: 1.2; }
+        .blog-body blockquote { border-left: 2px solid #457622; padding-left: 1.2rem; margin: 2rem 0; font-size: 1.2em; font-style: italic; }
+        .blog-body pre { background: #F4F5ED; padding: 1rem; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; border: 1px solid #DCE0D1; border-radius: 0.5rem; overflow-x: auto; }
+        .blog-body pre code { background: none; padding: 0; font-size: inherit; }
+        .blog-body img { max-width: 100%; height: auto; border-radius: 0.5rem; margin: 1.5rem 0; }
+        .blog-body iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; margin: 2rem 0; background: #000; border-radius: 0.5rem; }
+        .blog-body table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 1.5rem 0; }
+        .blog-body th, .blog-body td { border: 1px solid #DCE0D1; padding: 0.6rem 0.8rem; text-align: left; }
+        .blog-body th { background: #F8F9F2; }
+        .blog-body ul, .blog-body ol { padding-left: 1.6rem; margin: 1rem 0; }
+        .blog-body li { margin-bottom: 0.4rem; }
+        .blog-body a { color: #457622; text-decoration: underline; }
+        .blog-body p { margin-bottom: 1.1rem; }
+        .blog-body > :first-child { margin-top: 0; }
+    </style>
+    <!-- Sanitizer + Convex client -->
+    <script src="https://unpkg.com/dompurify@3.1.5/dist/purify.min.js"></script>
+    <script src="https://unpkg.com/convex@1.51.0/dist/browser.bundle.js"></script>
+    <script src="rb-convex.js"></script>
+</head>
+<body class="bg-oirie-bg text-oirie-ink font-sans min-h-screen flex flex-col antialiased selection:bg-oirie-lime selection:text-oirie-ink">
+
+    <!-- Top Structural Grid Navigation Bar -->
+    <header class="w-full border-b border-oirie-line bg-oirie-bg/95 backdrop-blur-sm sticky top-0 z-40">
+        <div class="max-w-[1280px] mx-auto flex items-center justify-between h-14">
+            <a href="index.html" class="px-4 sm:px-6 h-full flex items-center gap-2 focus:outline-none group">
+                <svg class="w-4 h-4 text-oirie-ink transition-transform duration-300 group-hover:rotate-45" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+                </svg>
+                <span class="font-sans font-bold text-[21px] tracking-[-0.04em] text-oirie-ink">Rock Bench</span>
+            </a>
+            <div class="hidden md:flex items-center h-full border-l border-oirie-line">
+                <a href="index.html" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink hover:bg-black/[0.03] transition-colors flex items-center">Home</a>
+                <a href="dashboard.html" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink border-l border-oirie-line hover:bg-black/[0.03] transition-colors flex items-center">Dashboard</a>
+                <a href="blog.html" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink border-l border-oirie-line hover:bg-black/[0.03] transition-colors flex items-center">Blog</a>
+                <a href="admin.html" class="h-full px-5 text-[13px] font-medium bg-oirie-ink text-white hover:bg-[#262c24] transition-colors flex items-center font-semibold">Admin</a>
+            </div>
+            <button onclick="toggleMobileMenu()" class="md:hidden px-4 h-full flex items-center justify-center text-oirie-ink border-l border-oirie-line" aria-label="Toggle Menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden border-t border-oirie-line bg-oirie-bg divide-y divide-oirie-line">
+            <a href="index.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Home</a>
+            <a href="dashboard.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Dashboard</a>
+            <a href="blog.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Blog</a>
+            <a href="admin.html" class="block w-full text-left px-5 py-3 text-sm font-semibold bg-oirie-ink text-white">Admin</a>
+        </div>
+    </header>
+
+    <!-- Custom Toast Notification Banner -->
+    <div id="toast-container" class="fixed bottom-16 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-oirie-ink text-white px-4 py-2.5 text-xs font-medium flex items-center gap-2.5 border border-white/15 shadow-lg">
+            <span class="w-2 h-2 bg-oirie-lime inline-block"></span>
+            <span id="toast-message">Action completed</span>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow w-full">
+        <section class="max-w-[1280px] mx-auto px-4 sm:px-8 py-10 sm:py-14">
+
+            <!-- Loading -->
+            <div id="admin-loading" class="py-24 text-center">
+                <div class="inline-block w-6 h-6 border-2 border-oirie-ink border-t-transparent rounded-full animate-spin"></div>
+                <p class="mt-4 text-[13px] text-oirie-muted">Checking admin access…</p>
+            </div>
+
+            <!-- Access denied -->
+            <div id="admin-denied" class="hidden py-20 max-w-[560px] mx-auto text-center">
+                <div class="text-[11px] font-mono tracking-[0.14em] uppercase text-oirie-muted mb-4">[!] RESTRICTED</div>
+                <h1 class="font-serif text-[34px] sm:text-[42px] leading-[1.1] tracking-[-0.02em] text-oirie-ink">Admin access required</h1>
+                <p class="mt-4 text-[14px] leading-[1.6] text-oirie-muted">This area is only available to site administrators. If you believe this is a mistake, sign out and sign in with an admin account.</p>
+                <div class="mt-8 flex items-center justify-center gap-3">
+                    <a href="index.html" class="px-5 py-2.5 text-[13px] font-medium border border-oirie-line bg-white hover:border-oirie-ink transition-colors">Back to site</a>
+                    <button onclick="signOutAdmin()" class="px-5 py-2.5 text-[13px] font-medium bg-oirie-ink text-white hover:bg-[#262c24] transition-colors">Sign out</button>
+                </div>
+            </div>
+
+            <!-- Admin app -->
+            <div id="admin-app" class="hidden">
+
+                <!-- Masthead -->
+                <div class="border-b border-oirie-line pb-8 mb-8">
+                    <div class="text-[11px] font-mono tracking-[0.14em] uppercase text-oirie-ink/80 mb-3">[*] CONTROL ROOM</div>
+                    <h1 class="font-serif font-normal text-[34px] sm:text-[44px] leading-[1.05] tracking-[-0.02em] text-oirie-ink">Admin</h1>
+                    <p class="mt-3 text-[13px] text-oirie-muted">Signed in as <span id="admin-user-email" class="font-medium text-oirie-ink">—</span></p>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex flex-wrap items-center gap-1 border border-oirie-line bg-oirie-surface p-1 mb-8 w-fit">
+                    <button data-admin-tab="overview" class="admin-tab px-4 py-2 text-[13px] font-medium bg-oirie-ink text-white">Overview</button>
+                    <button data-admin-tab="users" class="admin-tab px-4 py-2 text-[13px] font-medium text-oirie-ink hover:bg-black/[0.03]">Users</button>
+                    <button data-admin-tab="benchmarks" class="admin-tab px-4 py-2 text-[13px] font-medium text-oirie-ink hover:bg-black/[0.03]">Benchmarks</button>
+                    <button data-admin-tab="blog" class="admin-tab px-4 py-2 text-[13px] font-medium text-oirie-ink hover:bg-black/[0.03]">Blog</button>
+                </div>
+
+                <!-- Overview Panel -->
+                <div id="panel-overview" data-admin-panel="overview">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                        <div class="bg-oirie-surface border border-oirie-line p-5">
+                            <div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-muted">Users</div>
+                            <div id="ov-users" class="mt-2 text-[30px] sm:text-[34px] font-normal tracking-[-0.03em] text-oirie-ink tabular-nums">—</div>
+                        </div>
+                        <div class="bg-oirie-surface border border-oirie-line p-5">
+                            <div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-muted">Benchmark runs</div>
+                            <div id="ov-runs" class="mt-2 text-[30px] sm:text-[34px] font-normal tracking-[-0.03em] text-oirie-ink tabular-nums">—</div>
+                        </div>
+                        <div class="bg-oirie-surface border border-oirie-line p-5">
+                            <div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-muted">Batches</div>
+                            <div id="ov-batches" class="mt-2 text-[30px] sm:text-[34px] font-normal tracking-[-0.03em] text-oirie-ink tabular-nums">—</div>
+                        </div>
+                        <div class="bg-oirie-surface border border-oirie-line p-5">
+                            <div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-muted">Blog posts</div>
+                            <div id="ov-posts" class="mt-2 text-[30px] sm:text-[34px] font-normal tracking-[-0.03em] text-oirie-ink tabular-nums">—</div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-oirie-surface border border-oirie-line p-5">
+                            <div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-muted">Total characters tested</div>
+                            <div id="ov-chars" class="mt-2 text-[24px] sm:text-[28px] font-normal tracking-[-0.02em] text-oirie-ink tabular-nums">—</div>
+                        </div>
+                        <div class="bg-oirie-surface border border-oirie-line p-5">
+                            <div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-muted">Latest run</div>
+                            <div id="ov-latest" class="mt-2 text-[18px] text-oirie-ink">—</div>
+                        </div>
+                        <div class="bg-oirie-surface border border-oirie-line p-5">
+                            <div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-muted">Published posts</div>
+                            <div id="ov-published" class="mt-2 text-[18px] text-oirie-ink">—</div>
+                        </div>
+                        <div class="bg-oirie-surface border border-oirie-line p-5">
+                            <div class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-muted">Draft posts</div>
+                            <div id="ov-drafts" class="mt-2 text-[18px] text-oirie-ink">—</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Panel -->
+                <div id="panel-users" data-admin-panel="users" class="hidden">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-ink">Users</h2>
+                        <span class="text-[12px] text-oirie-muted">Toggle admin access</span>
+                    </div>
+                    <div class="bg-oirie-surface border border-oirie-line overflow-hidden">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-muted border-b border-oirie-line">
+                                    <th class="px-4 py-3 font-semibold">User</th>
+                                    <th class="px-4 py-3 font-semibold">Admin</th>
+                                    <th class="px-4 py-3 font-semibold">Joined</th>
+                                    <th class="px-4 py-3 font-semibold text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-body" class="divide-y divide-oirie-line"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Benchmarks Panel -->
+                <div id="panel-benchmarks" data-admin-panel="benchmarks" class="hidden">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-ink">Benchmarks</h2>
+                        <span class="text-[12px] text-oirie-muted">All recorded runs and batches</span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+                        <div class="bg-oirie-surface border border-oirie-line p-4">
+                            <div class="text-[10px] font-semibold uppercase tracking-[0.14em] text-oirie-muted">Runs</div>
+                            <div id="bench-runs" class="mt-1.5 text-[22px] text-oirie-ink tabular-nums">—</div>
+                        </div>
+                        <div class="bg-oirie-surface border border-oirie-line p-4">
+                            <div class="text-[10px] font-semibold uppercase tracking-[0.14em] text-oirie-muted">Pass</div>
+                            <div id="bench-pass" class="mt-1.5 text-[22px] text-oirie-forestDark tabular-nums">—</div>
+                        </div>
+                        <div class="bg-oirie-surface border border-oirie-line p-4">
+                            <div class="text-[10px] font-semibold uppercase tracking-[0.14em] text-oirie-muted">Fail</div>
+                            <div id="bench-fail" class="mt-1.5 text-[22px] text-red-600 tabular-nums">—</div>
+                        </div>
+                        <div class="bg-oirie-surface border border-oirie-line p-4">
+                            <div class="text-[10px] font-semibold uppercase tracking-[0.14em] text-oirie-muted">Pass rate</div>
+                            <div id="bench-rate" class="mt-1.5 text-[22px] text-oirie-ink tabular-nums">—</div>
+                        </div>
+                        <div class="bg-oirie-surface border border-oirie-line p-4">
+                            <div class="text-[10px] font-semibold uppercase tracking-[0.14em] text-oirie-muted">Disputed</div>
+                            <div id="bench-disputed" class="mt-1.5 text-[22px] text-amber-700 tabular-nums">—</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between mb-3 mt-8">
+                        <h3 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-ink">Runs</h3>
+                        <span class="text-[12px] text-oirie-muted">Newest 500</span>
+                    </div>
+                    <div class="bg-oirie-surface border border-oirie-line overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-muted border-b border-oirie-line">
+                                    <th class="px-3 py-3 font-semibold whitespace-nowrap">Date</th>
+                                    <th class="px-3 py-3 font-semibold whitespace-nowrap">User</th>
+                                    <th class="px-3 py-3 font-semibold whitespace-nowrap">Model</th>
+                                    <th class="px-3 py-3 font-semibold whitespace-nowrap">Verdict</th>
+                                    <th class="px-3 py-3 font-semibold whitespace-nowrap">Chars</th>
+                                    <th class="px-3 py-3 font-semibold whitespace-nowrap">Diffs</th>
+                                    <th class="px-3 py-3 font-semibold whitespace-nowrap">Disputed</th>
+                                    <th class="px-3 py-3 font-semibold whitespace-nowrap text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="runs-body" class="divide-y divide-oirie-line"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex items-center justify-between mb-3 mt-8">
+                        <h3 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-ink">Batches</h3>
+                        <span class="text-[12px] text-oirie-muted">All users</span>
+                    </div>
+                    <div class="bg-oirie-surface border border-oirie-line overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-muted border-b border-oirie-line">
+                                    <th class="px-3 py-3 font-semibold whitespace-nowrap">User</th>
+                                    <th class="px-3 py-3 font-semibold whitespace-nowrap">Progress</th>
+                                    <th class="px-3 py-3 font-semibold whitespace-nowrap">Pass</th>
+                                    <th class="px-3 py-3 font-semibold whitespace-nowrap">Fail</th>
+                                    <th class="px-3 py-3 font-semibold whitespace-nowrap">Status</th>
+                                    <th class="px-3 py-3 font-semibold whitespace-nowrap">Started</th>
+                                </tr>
+                            </thead>
+                            <tbody id="batches-body" class="divide-y divide-oirie-line"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Blog Panel -->
+                <div id="panel-blog" data-admin-panel="blog" class="hidden">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-ink">Blog</h2>
+                        <button onclick="newPost()" class="px-4 py-2 text-[13px] font-semibold bg-oirie-ink text-white hover:bg-[#262c24] transition-colors">+ New post</button>
+                    </div>
+                    <div class="bg-oirie-surface border border-oirie-line overflow-hidden">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-muted border-b border-oirie-line">
+                                    <th class="px-4 py-3 font-semibold">Post</th>
+                                    <th class="px-4 py-3 font-semibold">Category</th>
+                                    <th class="px-4 py-3 font-semibold">Status</th>
+                                    <th class="px-4 py-3 font-semibold">Updated</th>
+                                    <th class="px-4 py-3 font-semibold text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="posts-body" class="divide-y divide-oirie-line"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Editor -->
+                    <div id="editor-panel" class="hidden mt-10">
+                        <div class="bg-oirie-surface border border-oirie-line p-6 sm:p-8">
+                            <div class="flex items-center justify-between">
+                                <h2 id="editor-title" class="font-serif text-[24px] sm:text-[28px] text-oirie-ink">New post</h2>
+                                <button onclick="closeEditor()" class="text-[12px] text-oirie-muted hover:text-oirie-ink transition-colors">Cancel</button>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-4 mt-6">
+                                <label class="block">
+                                    <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-oirie-muted">Title</span>
+                                    <input id="post-title" type="text" class="mt-1.5 w-full border border-oirie-line bg-white px-3 py-2 text-[14px] focus:outline-none focus:border-oirie-ink" placeholder="Post title">
+                                </label>
+                                <label class="block">
+                                    <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-oirie-muted">Slug</span>
+                                    <input id="post-slug" type="text" class="mt-1.5 w-full border border-oirie-line bg-white px-3 py-2 text-[14px] focus:outline-none focus:border-oirie-ink" placeholder="auto-generated from title">
+                                </label>
+                                <label class="block">
+                                    <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-oirie-muted">Category</span>
+                                    <input id="post-category" type="text" class="mt-1.5 w-full border border-oirie-line bg-white px-3 py-2 text-[14px] focus:outline-none focus:border-oirie-ink" placeholder="Methodology / Results / Verification">
+                                </label>
+                                <label class="block">
+                                    <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-oirie-muted">Status</span>
+                                    <select id="post-status" class="mt-1.5 w-full border border-oirie-line bg-white px-3 py-2 text-[14px] focus:outline-none focus:border-oirie-ink">
+                                        <option value="draft">Draft</option>
+                                        <option value="published">Published</option>
+                                    </select>
+                                </label>
+                                <label class="block sm:col-span-2">
+                                    <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-oirie-muted">Excerpt</span>
+                                    <textarea id="post-excerpt" rows="2" class="mt-1.5 w-full border border-oirie-line bg-white px-3 py-2 text-[14px] focus:outline-none focus:border-oirie-ink" placeholder="Short summary shown on the blog index"></textarea>
+                                </label>
+                            </div>
+
+                            <!-- Toolbar -->
+                            <div class="mt-6 border border-oirie-line bg-oirie-bg/60 p-1.5 flex flex-wrap items-center gap-1">
+                                <button data-cmd="bold" class="tool-btn" title="Bold"><b>B</b></button>
+                                <button data-cmd="italic" class="tool-btn" title="Italic"><i>I</i></button>
+                                <button data-cmd="formatBlock:h2" class="tool-btn" title="Heading 2">H2</button>
+                                <button data-cmd="formatBlock:h3" class="tool-btn" title="Heading 3">H3</button>
+                                <span class="w-px h-5 bg-oirie-line mx-1"></span>
+                                <button data-cmd="insertUnorderedList" class="tool-btn" title="Bullet list">• List</button>
+                                <button data-cmd="insertOrderedList" class="tool-btn" title="Numbered list">1. List</button>
+                                <button data-cmd="formatBlock:blockquote" class="tool-btn" title="Blockquote">❝</button>
+                                <button data-cmd="link" class="tool-btn" title="Insert link">Link</button>
+                                <span class="w-px h-5 bg-oirie-line mx-1"></span>
+                                <button id="img-btn" class="tool-btn" title="Upload image">Image</button>
+                                <input id="img-input" type="file" accept="image/*" class="hidden">
+                                <button data-cmd="video" class="tool-btn" title="Embed YouTube or Vimeo">Video</button>
+                                <button data-cmd="code" class="tool-btn" title="Code block">Code</button>
+                                <button data-cmd="table" class="tool-btn" title="Insert table">Table</button>
+                                <button data-cmd="linebreak" class="tool-btn" title="Line break">↵</button>
+                                <span class="w-px h-5 bg-oirie-line mx-1"></span>
+                                <button data-cmd="undo" class="tool-btn" title="Undo">↶</button>
+                                <button data-cmd="redo" class="tool-btn" title="Redo">↷</button>
+                            </div>
+
+                            <div id="editor" contenteditable="true" class="editor-content mt-3 min-h-[320px] max-h-[70vh] overflow-y-auto border border-oirie-line bg-white p-5 focus:outline-none focus:border-oirie-ink font-serif text-[17px] leading-[1.7] text-oirie-ink"></div>
+
+                            <div class="mt-5 flex flex-wrap items-center gap-3">
+                                <button onclick="savePost()" class="px-5 py-2.5 text-[13px] font-semibold bg-oirie-ink text-white hover:bg-[#262c24] transition-colors">Save post</button>
+                                <span class="text-[12px] text-oirie-muted">Changes go live on the blog when the status is Published.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /admin-app -->
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full border-t border-oirie-line bg-oirie-bg">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-8 pt-14 pb-12">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="text-[13px] text-oirie-muted">Rock Bench — Reproducible testing. Objective results. Open evaluation.</div>
+                <a href="index.html" class="text-[12px] text-oirie-ink font-medium hover:text-oirie-forestDark transition-colors">← Back to the site</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    (function () {
+        "use strict";
+        const $ = (id) => document.getElementById(id);
+        let currentUser = null;
+
+        function errMsg(e) {
+            const m = (e && e.message) ? String(e.message) : String(e);
+            return m.replace(/^Uncaught Error: /, "").replace(/^Error: /, "");
+        }
+        function toast(msg) {
+            const el = $("toast-container");
+            $("toast-message").textContent = msg || "Action completed";
+            el.classList.remove("translate-y-20", "opacity-0");
+            el.classList.add("opacity-100", "translate-y-0");
+            if (toast._t) clearTimeout(toast._t);
+            toast._t = setTimeout(() => {
+                el.classList.add("translate-y-20", "opacity-0");
+                el.classList.remove("opacity-100", "translate-y-0");
+            }, 2800);
+        }
+        function fmtDate(ts) {
+            if (ts == null || ts === undefined) return "—";
+            const d = new Date(ts);
+            if (isNaN(d.getTime())) return "—";
+            return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+        }
+        function fmtNum(n) {
+            if (n == null || n === undefined) return "—";
+            return Number(n).toLocaleString();
+        }
+        function esc(s) {
+            const str = s == null ? "" : String(s);
+            return str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        }
+
+        async function boot() {
+            try {
+                const me = await RB.me();
+                if (!me) { window.location.href = "signin.html"; return; }
+                currentUser = me;
+                if (!me.isAdmin) {
+                    $("admin-loading").classList.add("hidden");
+                    $("admin-denied").classList.remove("hidden");
+                    return;
+                }
+                $("admin-loading").classList.add("hidden");
+                $("admin-app").classList.remove("hidden");
+                $("admin-user-email").textContent = me.email || "—";
+                switchTab("overview");
+                loadOverview();
+                loadUsers();
+            } catch (e) {
+                $("admin-loading").classList.add("hidden");
+                $("admin-denied").classList.remove("hidden");
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll("[data-admin-panel]").forEach((p) => {
+                p.classList.toggle("hidden", p.getAttribute("data-admin-panel") !== tab);
+            });
+            document.querySelectorAll("[data-admin-tab]").forEach((b) => {
+                const active = b.getAttribute("data-admin-tab") === tab;
+                b.classList.toggle("bg-oirie-ink", active);
+                b.classList.toggle("text-white", active);
+                b.classList.toggle("text-oirie-ink", !active);
+            });
+            if (tab === "overview") loadOverview();
+            if (tab === "users") loadUsers();
+            if (tab === "benchmarks") loadBenchmarks();
+            if (tab === "blog") loadPosts();
+        }
+
+        async function loadOverview() {
+            try {
+                const o = await RB.adminOverview();
+                $("ov-users").textContent = fmtNum(o.users);
+                $("ov-runs").textContent = fmtNum(o.runs);
+                $("ov-batches").textContent = fmtNum(o.batches);
+                $("ov-posts").textContent = (fmtNum(o.blogs) + " · " + fmtNum(o.published) + " live");
+                $("ov-chars").textContent = fmtNum(o.totalChars);
+                $("ov-latest").textContent = o.latestRunAt ? fmtDate(o.latestRunAt) : "—";
+                $("ov-published").textContent = fmtNum(o.published);
+                $("ov-drafts").textContent = fmtNum(Math.max(0, (o.blogs || 0) - (o.published || 0)));
+            } catch (e) { toast(errMsg(e)); }
+        }
+
+        async function loadUsers() {
+            try {
+                const users = await RB.adminListUsers();
+                const tbody = $("users-body");
+                tbody.innerHTML = users.map((u) => {
+                    const adminCell = u.isAdmin
+                        ? '<span class="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] bg-oirie-lime text-oirie-limeText">Admin</span>'
+                        : '<span class="text-[11px] text-oirie-muted">—</span>';
+                    const next = !u.isAdmin;
+                    return '<tr class="border-t border-oirie-line">' +
+                        '<td class="px-4 py-3 align-middle"><div class="text-[13px] font-medium text-oirie-ink">' + esc(u.name) + '</div><div class="text-[12px] text-oirie-muted">' + esc(u.email) + '</div></td>' +
+                        '<td class="px-4 py-3 align-middle">' + adminCell + '</td>' +
+                        '<td class="px-4 py-3 align-middle text-[12px] text-oirie-muted">' + fmtDate(u.createdAt) + '</td>' +
+                        '<td class="px-4 py-3 align-middle text-right"><button class="px-3 py-1.5 text-[12px] font-medium border border-oirie-line bg-white hover:border-oirie-ink transition-colors" data-user-id="' + esc(u._id) + '" data-user-admin="' + (u.isAdmin ? "1" : "0") + '">' + (next ? "Make admin" : "Remove admin") + '</button></td>' +
+                    '</tr>';
+                }).join("");
+                tbody.querySelectorAll("[data-user-id]").forEach((btn) => {
+                    btn.addEventListener("click", async () => {
+                        const userId = btn.getAttribute("data-user-id");
+                        const isAdmin = btn.getAttribute("data-user-admin") !== "1";
+                        try {
+                            await RB.adminSetUserAdmin(userId, isAdmin);
+                            toast("User admin status updated");
+                            loadUsers();
+                        } catch (e) { toast(errMsg(e)); }
+                    });
+                });
+            } catch (e) { toast(errMsg(e)); }
+        }
+
+        function signOutAdmin() {
+            try { RB.signOut(); } catch (e) { /* ignore */ }
+            window.location.href = "signin.html";
+        }
+
+        window.toggleMobileMenu = function () {
+            const menu = document.getElementById("mobile-menu");
+            if (menu) menu.classList.toggle("hidden");
+        };
+
+        async function loadBenchmarks() {
+            try {
+                const [runs, batches, users] = await Promise.all([
+                    RB.adminListRuns(),
+                    RB.adminListBatches(),
+                    RB.adminListUsers(),
+                ]);
+                const userName = (id) => {
+                    const u = users.find((x) => x._id === id);
+                    return u ? u.name : "Unknown";
+                };
+                const pass = runs.filter((r) => r.verdict === "pass").length;
+                const fail = runs.length - pass;
+                const rate = runs.length ? ((pass / runs.length) * 100).toFixed(1) + "%" : "—";
+                const disputed = runs.filter((r) => r.disputed).length;
+                $("bench-runs").textContent = fmtNum(runs.length);
+                $("bench-pass").textContent = fmtNum(pass);
+                $("bench-fail").textContent = fmtNum(fail);
+                $("bench-rate").textContent = rate;
+                $("bench-disputed").textContent = fmtNum(disputed);
+
+                const runsBody = $("runs-body");
+                runsBody.innerHTML = runs.map((r) => {
+                    const v = r.verdict === "pass"
+                        ? '<span class="text-[11px] font-semibold text-oirie-forestDark">PASS</span>'
+                        : '<span class="text-[11px] font-semibold text-red-600">FAIL</span>';
+                    const disputedCell = r.disputed
+                        ? '<span class="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] bg-amber-100 text-amber-800">Disputed</span>'
+                        : '<span class="text-[11px] text-oirie-muted">—</span>';
+                    const action = r.disputed
+                        ? '<button class="px-3 py-1.5 text-[12px] font-medium border border-oirie-line bg-white hover:border-oirie-ink transition-colors" data-run-id="' + esc(r._id) + '">Resolve</button>'
+                        : '<span class="text-[11px] text-oirie-muted">—</span>';
+                    const rowClass = r.disputed ? " bg-amber-50" : "";
+                    return '<tr class="border-t border-oirie-line' + rowClass + '">' +
+                        '<td class="px-3 py-2 text-[12px] text-oirie-muted whitespace-nowrap">' + fmtDate(r.createdAt) + '</td>' +
+                        '<td class="px-3 py-2 text-[12px] whitespace-nowrap">' + esc(userName(r.userId)) + '</td>' +
+                        '<td class="px-3 py-2 text-[12px] whitespace-nowrap">' + esc(r.model || "—") + '</td>' +
+                        '<td class="px-3 py-2 text-[12px] whitespace-nowrap">' + v + '</td>' +
+                        '<td class="px-3 py-2 text-[12px] text-oirie-muted whitespace-nowrap">' + fmtNum(r.expectedLen) + ' → ' + fmtNum(r.actualLen) + '</td>' +
+                        '<td class="px-3 py-2 text-[12px] text-oirie-muted whitespace-nowrap">' + fmtNum(r.totalDiffs) + '</td>' +
+                        '<td class="px-3 py-2 text-[12px] whitespace-nowrap">' + disputedCell + '</td>' +
+                        '<td class="px-3 py-2 text-[12px] text-right whitespace-nowrap">' + action + '</td>' +
+                    '</tr>';
+                }).join("") || '<tr><td colspan="8" class="px-3 py-6 text-center text-[12px] text-oirie-muted">No runs yet.</td></tr>';
+
+                runsBody.querySelectorAll("[data-run-id]").forEach((btn) => {
+                    btn.addEventListener("click", async () => {
+                        const runId = btn.getAttribute("data-run-id");
+                        try {
+                            await RB.adminResolveDispute(runId);
+                            toast("Dispute resolved");
+                            loadBenchmarks();
+                        } catch (e) { toast(errMsg(e)); }
+                    });
+                });
+
+                const batchesBody = $("batches-body");
+                batchesBody.innerHTML = batches.map((b) => {
+                    const statusCell = b.complete
+                        ? '<span class="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] bg-oirie-lime text-oirie-limeText">Complete</span>'
+                        : '<span class="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] bg-oirie-sage text-oirie-forestDark">Running</span>';
+                    return '<tr class="border-t border-oirie-line">' +
+                        '<td class="px-3 py-2 text-[12px] whitespace-nowrap">' + esc(userName(b.userId)) + '</td>' +
+                        '<td class="px-3 py-2 text-[12px] text-oirie-muted whitespace-nowrap">' + fmtNum(b.done) + ' / ' + fmtNum(b.target) + '</td>' +
+                        '<td class="px-3 py-2 text-[12px] text-oirie-forestDark whitespace-nowrap">' + fmtNum(b.pass) + '</td>' +
+                        '<td class="px-3 py-2 text-[12px] text-red-600 whitespace-nowrap">' + fmtNum(b.fail) + '</td>' +
+                        '<td class="px-3 py-2 text-[12px] whitespace-nowrap">' + statusCell + '</td>' +
+                        '<td class="px-3 py-2 text-[12px] text-oirie-muted whitespace-nowrap">' + fmtDate(b.startedAt) + '</td>' +
+                    '</tr>';
+                }).join("") || '<tr><td colspan="6" class="px-3 py-6 text-center text-[12px] text-oirie-muted">No batches yet.</td></tr>';
+            } catch (e) { toast(errMsg(e)); }
+        }
+
+        async function loadPosts() {
+            try {
+                const posts = await RB.adminListPosts();
+                const tbody = $("posts-body");
+                tbody.innerHTML = posts.map((p) => {
+                    const statusCell = p.status === "published"
+                        ? '<span class="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] bg-oirie-lime text-oirie-limeText">Published</span>'
+                        : '<span class="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] bg-oirie-sage text-oirie-forestDark">Draft</span>';
+                    const toggleLabel = p.status === "published" ? "Unpublish" : "Publish";
+                    return '<tr class="border-t border-oirie-line">' +
+                        '<td class="px-4 py-3 align-middle"><div class="text-[13px] font-medium text-oirie-ink">' + esc(p.title) + '</div><div class="text-[12px] text-oirie-muted">blog/' + esc(p.slug) + '</div></td>' +
+                        '<td class="px-4 py-3 align-middle text-[12px] whitespace-nowrap">' + esc(p.category || "—") + '</td>' +
+                        '<td class="px-4 py-3 align-middle whitespace-nowrap">' + statusCell + '</td>' +
+                        '<td class="px-4 py-3 align-middle text-[12px] text-oirie-muted whitespace-nowrap">' + fmtDate(p.updatedAt) + '</td>' +
+                        '<td class="px-4 py-3 align-middle text-right whitespace-nowrap">' +
+                            '<button class="px-3 py-1.5 text-[12px] font-medium border border-oirie-line bg-white hover:border-oirie-ink transition-colors" data-post-edit="' + esc(p._id) + '">Edit</button> <button class="px-3 py-1.5 text-[12px] font-medium border border-oirie-line bg-white hover:border-oirie-ink transition-colors" data-post-toggle="' + esc(p._id) + '" data-post-next="' + (p.status === "published" ? "draft" : "published") + '">' + toggleLabel + '</button> <button class="px-3 py-1.5 text-[12px] font-medium border border-red-200 bg-white text-red-600 hover:border-red-400 transition-colors" data-post-delete="' + esc(p._id) + '">Delete</button>' +
+                        '</td>' +
+                    '</tr>';
+                }).join("") || '<tr><td colspan="5" class="px-4 py-6 text-center text-[12px] text-oirie-muted">No posts yet — create your first one above.</td></tr>';
+
+                tbody.querySelectorAll("[data-post-edit]").forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        const post = posts.find((x) => x._id === btn.getAttribute("data-post-edit"));
+                        if (post) openEditor(post);
+                    });
+                });
+                tbody.querySelectorAll("[data-post-toggle]").forEach((btn) => {
+                    btn.addEventListener("click", async () => {
+                        const id = btn.getAttribute("data-post-toggle");
+                        const next = btn.getAttribute("data-post-next");
+                        try {
+                            await RB.adminSetPostStatus(id, next, next === "published" ? Date.now() : undefined);
+                            toast(next === "published" ? "Post published" : "Post unpublished");
+                            loadPosts();
+                        } catch (e) { toast(errMsg(e)); }
+                    });
+                });
+                tbody.querySelectorAll("[data-post-delete]").forEach((btn) => {
+                    btn.addEventListener("click", async () => {
+                        const id = btn.getAttribute("data-post-delete");
+                        if (!window.confirm("Delete this post? This cannot be undone.")) return;
+                        try {
+                            await RB.adminDeletePost(id);
+                            toast("Post deleted");
+                            loadPosts();
+                        } catch (e) { toast(errMsg(e)); }
+                    });
+                });
+            } catch (e) { toast(errMsg(e)); }
+        }
+
+        const editorState = { id: null, publishedAt: null };
+
+        function newPost() { openEditor(null); }
+
+        function openEditor(post) {
+            editorState.id = post ? post._id : null;
+            editorState.publishedAt = post ? (post.publishedAt || null) : null;
+            $("post-id").value = post ? post._id : "";
+            $("post-title").value = post ? post.title : "";
+            $("post-slug").value = post ? post.slug : "";
+            $("post-category").value = post ? (post.category || "") : "";
+            $("post-excerpt").value = post ? (post.excerpt || "") : "";
+            $("post-status").value = post ? post.status : "draft";
+            $("editor").innerHTML = post ? post.bodyHtml : "";
+            $("editor-title").textContent = post ? "Edit post" : "New post";
+            $("editor-panel").classList.remove("hidden");
+            $("editor-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function closeEditor() {
+            $("editor-panel").classList.add("hidden");
+            editorState.id = null;
+            editorState.publishedAt = null;
+        }
+
+        function slugify(s) {
+            return String(s || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+        }
+
+        function currentSlug() {
+            const slug = $("post-slug").value.trim();
+            return slug || slugify($("post-title").value);
+        }
+
+        const SANITIZE_OPTS = {
+            ADD_TAGS: ["iframe", "pre", "code", "table", "thead", "tbody", "tr", "th", "td"],
+            ADD_ATTR: ["src", "href", "target", "rel", "class", "style", "allow", "allowfullscreen", "frameborder", "width", "height", "colspan", "rowspan"],
+            ALLOWED_URI_REGEXP: /^(?:(?:f|ht)tps?|data|mailto|tel):/i,
+        };
+
+        async function savePost() {
+            const title = $("post-title").value.trim();
+            if (!title) { toast("Add a title first"); return; }
+            const slug = currentSlug();
+            if (!slug) { toast("Add a slug first"); return; }
+            const status = $("post-status").value;
+            const excerpt = $("post-excerpt").value.trim();
+            const category = $("post-category").value.trim();
+            const dirty = $("editor").innerHTML;
+            const bodyHtml = window.DOMPurify ? DOMPurify.sanitize(dirty, SANITIZE_OPTS) : dirty;
+            const now = Date.now();
+            try {
+                if (editorState.id) {
+                    await RB.adminUpdatePost({
+                        id: editorState.id,
+                        title: title,
+                        slug: slug,
+                        excerpt: excerpt || undefined,
+                        category: category || undefined,
+                        bodyHtml: bodyHtml,
+                        status: status,
+                        publishedAt: status === "published" ? (editorState.publishedAt || now) : undefined,
+                        updatedAt: now,
+                    });
+                } else {
+                    await RB.adminCreatePost({
+                        authorId: currentUser._id,
+                        title: title,
+                        slug: slug,
+                        excerpt: excerpt || undefined,
+                        category: category || undefined,
+                        bodyHtml: bodyHtml,
+                        status: status,
+                        publishedAt: status === "published" ? now : undefined,
+                        createdAt: now,
+                        updatedAt: now,
+                    });
+                }
+                toast("Post saved");
+                closeEditor();
+                loadPosts();
+            } catch (e) { toast(errMsg(e)); }
+        }
+
+        function exec(cmd, value) {
+            const ed = $("editor");
+            if (!ed) return;
+            ed.focus();
+            document.execCommand(cmd, false, value || null);
+        }
+
+        function insertHtmlAtCaret(html) {
+            const ed = $("editor");
+            ed.focus();
+            const sel = window.getSelection();
+            if (!sel || sel.rangeCount === 0 || !ed.contains(sel.anchorNode)) {
+                ed.insertAdjacentHTML("beforeend", html);
+                return;
+            }
+            const range = sel.getRangeAt(0);
+            range.deleteContents();
+            const frag = range.createContextualFragment(html);
+            range.insertNode(frag);
+            range.collapse(false);
+            sel.removeAllRanges();
+            sel.addRange(range);
+        }
+
+        function insertCodeBlock() {
+            const sel = window.getSelection();
+            const selected = sel ? sel.toString() : "";
+            const text = selected || "your code here";
+            insertHtmlAtCaret("<pre><code>" + esc(text) + "</code></pre>");
+        }
+
+        function videoEmbed(url) {
+            const u = String(url || "").trim();
+            let m = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+            if (m) {
+                return '<iframe src="https://www.youtube.com/embed/' + m[1] + '" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+            }
+            m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+            if (m) {
+                return '<iframe src="https://player.vimeo.com/video/' + m[1] + '" title="Vimeo video player" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+            }
+            return null;
+        }
+
+        async function uploadImage(file) {
+            if (!file) return;
+            const mimeType = file.type || "image/png";
+            try {
+                const url = await RB.adminGenerateUploadUrl(mimeType, file.name);
+                const res = await fetch(url, { method: "PUT", body: file, headers: { "Content-Type": mimeType } });
+                if (!res.ok) throw new Error("Image upload failed");
+                const data = await res.json().catch(() => ({}));
+                const storageId = data ? (data.storageId || data.id || data.storage_id) : null;
+                if (!storageId) throw new Error("Image upload failed (no storage id returned)");
+                const finalUrl = await RB.adminGetImageUrl(storageId);
+                insertHtmlAtCaret('<img src="' + esc(finalUrl) + '" alt="" />');
+                toast("Image uploaded");
+            } catch (e) { toast(errMsg(e)); }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
+                btn.addEventListener("click", () => switchTab(btn.getAttribute("data-admin-tab")));
+            });
+            document.querySelectorAll("[data-cmd]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const cmd = btn.getAttribute("data-cmd");
+                    if (cmd.indexOf("formatBlock:") === 0) { exec("formatBlock", cmd.split(":")[1]); return; }
+                    if (cmd === "link") {
+                        const url = window.prompt("Paste the link URL");
+                        if (url) exec("createLink", url);
+                        return;
+                    }
+                    if (cmd === "linebreak") { insertHtmlAtCaret("<br>"); return; }
+                    if (cmd === "video") {
+                        const url = window.prompt("Paste a YouTube or Vimeo URL");
+                        if (url) {
+                            const html = videoEmbed(url);
+                            if (html) insertHtmlAtCaret(html);
+                            else toast("Unsupported video URL");
+                        }
+                        return;
+                    }
+                    if (cmd === "code") { insertCodeBlock(); return; }
+                    if (cmd === "table") {
+                        insertHtmlAtCaret('<table><thead><tr><th>Header</th><th>Header</th><th>Header</th></tr></thead><tbody><tr><td>Cell</td><td>Cell</td><td>Cell</td></tr><tr><td>Cell</td><td>Cell</td><td>Cell</td></tr></tbody></table><p><br></p>');
+                        return;
+                    }
+                    exec(cmd);
+                });
+            });
+            const imgBtn = $("img-btn");
+            const imgInput = $("img-input");
+            if (imgBtn && imgInput) {
+                imgBtn.addEventListener("click", () => { imgInput.click(); });
+                imgInput.addEventListener("change", () => {
+                    const file = imgInput.files && imgInput.files[0];
+                    if (file) uploadImage(file);
+                    imgInput.value = "";
+                });
+            }
+            const titleInput = $("post-title");
+            if (titleInput) {
+                titleInput.addEventListener("input", () => {
+                    const slugInput = $("post-slug");
+                    if (slugInput && !slugInput.value.trim()) slugInput.value = slugify(titleInput.value);
+                });
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", boot);
+    })();
+    </script>
+
+</body>
+</html>

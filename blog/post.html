@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post — Rock Bench</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Newsreader (Editorial Serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Newsreader', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        oirie: {
+                            bg: '#F4F5ED',
+                            panel: '#F8F9F2',
+                            surface: '#FFFFFF',
+                            ink: '#121511',
+                            muted: '#5C6358',
+                            line: '#DCE0D1',
+                            lime: '#B9F227',
+                            limeText: '#142600',
+                            forest: '#457622',
+                            forestDark: '#2E5215',
+                            sage: '#E8F2D6'
+                        }
+                    },
+                    boxShadow: {
+                        'ui': '0 24px 60px -15px rgba(18, 21, 17, 0.22)',
+                        'flat': 'none'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .oirie-grain-backdrop {
+            background-color: #2f5718;
+            background-image:
+                radial-gradient(ellipse 65% 85% at 46% 32%, rgba(196, 245, 36, 0.88) 0%, rgba(132, 196, 28, 0.45) 45%, transparent 75%),
+                radial-gradient(ellipse 50% 70% at 86% 25%, rgba(186, 238, 34, 0.65) 0%, rgba(65, 118, 34, 0.2) 55%, transparent 80%),
+                radial-gradient(ellipse 75% 90% at 15% 65%, rgba(26, 52, 12, 0.9) 0%, rgba(56, 102, 27, 0.5) 55%, transparent 85%),
+                linear-gradient(120deg, #1b360d 0%, #4d7e24 38%, #c6f624 58%, #325b18 82%, #19320c 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .oirie-grain-backdrop::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: 0.22;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.45) 0.65px, transparent 0.65px),
+                              radial-gradient(rgba(10, 20, 5, 0.55) 0.65px, transparent 0.65px);
+            background-size: 4px 4px;
+            background-position: 0 0, 2px 2px;
+        }
+        .blog-body h2 { font-size: 30px; margin-top: 2rem; margin-bottom: 0.7rem; font-weight: 500; line-height: 1.15; }
+        .blog-body h3 { font-size: 23px; margin-top: 1.6rem; margin-bottom: 0.5rem; font-weight: 500; line-height: 1.2; }
+        .blog-body blockquote { border-left: 2px solid #457622; padding-left: 1.2rem; margin: 2rem 0; font-size: 1.2em; font-style: italic; }
+        .blog-body pre { background: #F4F5ED; padding: 1rem; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; border: 1px solid #DCE0D1; border-radius: 0.5rem; overflow-x: auto; }
+        .blog-body pre code { background: none; padding: 0; font-size: inherit; }
+        .blog-body img { max-width: 100%; height: auto; border-radius: 0.5rem; margin: 1.5rem 0; }
+        .blog-body iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; margin: 2rem 0; background: #000; border-radius: 0.5rem; }
+        .blog-body table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 1.5rem 0; }
+        .blog-body th, .blog-body td { border: 1px solid #DCE0D1; padding: 0.6rem 0.8rem; text-align: left; }
+        .blog-body th { background: #F8F9F2; }
+        .blog-body ul, .blog-body ol { padding-left: 1.6rem; margin: 1rem 0; }
+        .blog-body li { margin-bottom: 0.4rem; }
+        .blog-body a { color: #457622; text-decoration: underline; }
+        .blog-body p { margin-bottom: 1.1rem; }
+        .blog-body > :first-child { margin-top: 0; }
+    </style>
+    <script src="https://unpkg.com/dompurify@3.1.5/dist/purify.min.js"></script>
+    <script src="https://unpkg.com/convex@1.51.0/dist/browser.bundle.js"></script>
+    <script src="../rb-convex.js"></script>
+</head>
+<body class="bg-oirie-bg text-oirie-ink font-sans min-h-screen flex flex-col antialiased selection:bg-oirie-lime selection:text-oirie-ink">
+
+    <header class="w-full border-b border-oirie-line bg-oirie-bg/95 backdrop-blur-sm sticky top-0 z-40">
+        <div class="max-w-[1280px] mx-auto flex items-center justify-between h-14">
+            <a href="../index.html" class="px-4 sm:px-6 h-full flex items-center gap-2 focus:outline-none group">
+                <svg class="w-4 h-4 text-oirie-ink transition-transform duration-300 group-hover:rotate-45" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+                </svg>
+                <span class="font-sans font-bold text-[21px] tracking-[-0.04em] text-oirie-ink">Rock Bench</span>
+            </a>
+            <div class="hidden md:flex items-center h-full border-l border-oirie-line">
+                <a href="../index.html" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink hover:bg-black/[0.03] transition-colors flex items-center">Home</a>
+                <a href="dashboard.html" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink border-l border-oirie-line hover:bg-black/[0.03] transition-colors flex items-center">Dashboard</a>
+                <a href="../blog.html" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink border-l border-oirie-line hover:bg-black/[0.03] transition-colors flex items-center">Blog</a>
+            </div>
+            <button onclick="toggleMobileMenu()" class="md:hidden px-4 h-full flex items-center justify-center text-oirie-ink border-l border-oirie-line" aria-label="Toggle Menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden border-t border-oirie-line bg-oirie-bg divide-y divide-oirie-line">
+            <a href="../index.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Home</a>
+            <a href="dashboard.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Dashboard</a>
+            <a href="../blog.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Blog</a>
+        </div>
+    </header>
+
+    <!-- Custom Toast Notification Banner -->
+    <div id="toast-container" class="fixed bottom-16 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-oirie-ink text-white px-4 py-2.5 text-xs font-medium flex items-center gap-2.5 border border-white/15 shadow-lg">
+            <span class="w-2 h-2 bg-oirie-lime inline-block"></span>
+            <span id="toast-message">Action completed</span>
+        </div>
+    </div>
+
+    <!-- Main Content: Post -->
+    <main class="flex-grow w-full">
+        <article>
+            <!-- Post Hero -->
+            <div id="post-hero" class="border-b border-oirie-line">
+                <div class="px-4 sm:px-8 py-14 sm:py-20 max-w-[820px] mx-auto">
+                    <div id="post-kicker" class="text-[11px] font-mono tracking-[0.14em] uppercase text-oirie-forestDark mb-5">Field notes</div>
+                    <h1 id="post-title" class="font-serif font-normal text-[36px] sm:text-[52px] lg:text-[62px] leading-[1.05] tracking-[-0.03em] text-oirie-ink"></h1>
+                    <div id="post-meta" class="mt-6 flex flex-wrap items-center gap-3 text-[12px] text-oirie-muted"></div>
+                </div>
+            </div>
+
+            <!-- Post Body -->
+            <div class="px-4 sm:px-8 py-14 sm:py-20">
+                <div id="post-body" class="max-w-[680px] mx-auto font-serif text-[18px] sm:text-[20px] leading-[1.7] text-oirie-ink/90 blog-body"></div>
+            </div>
+        </article>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full border-t border-oirie-line bg-oirie-bg">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-8 pt-14 pb-12">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="text-[13px] text-oirie-muted">Rock Bench — Reproducible testing. Objective results. Open evaluation.</div>
+                <a href="../blog.html" class="text-[12px] text-oirie-ink font-medium hover:text-oirie-forestDark transition-colors">← All posts</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    (function () {
+        "use strict";
+        const $ = (id) => document.getElementById(id);
+
+        function errMsg(e) {
+            const m = (e && e.message) ? String(e.message) : String(e);
+            return m.replace(/^Uncaught Error: /, "").replace(/^Error: /, "");
+        }
+        function fmtDate(ts) {
+            if (ts == null || ts === undefined) return "—";
+            const d = new Date(ts);
+            if (isNaN(d.getTime())) return "—";
+            return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+        }
+        function getSlug() {
+            const params = new URLSearchParams(window.location.search);
+            return (params.get("slug") || "").trim();
+        }
+
+        const SANITIZE_OPTS = {
+            ADD_TAGS: ["iframe", "pre", "code", "table", "thead", "tbody", "tr", "th", "td"],
+            ADD_ATTR: ["src", "href", "target", "rel", "class", "style", "allow", "allowfullscreen", "frameborder", "width", "height", "colspan", "rowspan"],
+            ALLOWED_URI_REGEXP: /^(?:(?:f|ht)tps?|data|mailto|tel):/i,
+        };
+
+        async function boot() {
+            const body = $("post-body");
+            const slug = getSlug();
+            if (!slug) {
+                body.innerHTML = '<p>This post could not be found. <a href="../blog.html">Back to all posts</a>.</p>';
+                return;
+            }
+            try {
+                const post = await RB.getPostBySlug(slug);
+                if (!post) {
+                    body.innerHTML = '<p>This post could not be found. <a href="../blog.html">Back to all posts</a>.</p>';
+                    return;
+                }
+                document.title = post.title + " — Rock Bench";
+                $("post-title").textContent = post.title;
+                const dateStr = fmtDate(post.publishedAt || post.updatedAt);
+                $("post-kicker").textContent = (post.category || "Field notes") + " / " + dateStr;
+                $("post-meta").innerHTML =
+                    '<span>' + dateStr + '</span>' +
+                    '<span>·</span>' +
+                    '<span>Rock Bench</span>' +
+                    '<span>·</span>' +
+                    '<a href="../blog.html" class="text-oirie-ink font-semibold hover:text-oirie-forestDark transition-colors">← All posts</a>';
+                body.innerHTML = window.DOMPurify ? DOMPurify.sanitize(post.bodyHtml || "", SANITIZE_OPTS) : (post.bodyHtml || "");
+            } catch (e) {
+                body.innerHTML = '<p>Could not load this post. <a href="../blog.html">Back to all posts</a>.</p>';
+            }
+        }
+
+        window.toggleMobileMenu = function () {
+            const menu = document.getElementById("mobile-menu");
+            if (menu) menu.classList.toggle("hidden");
+        };
+
+        document.addEventListener("DOMContentLoaded", boot);
+    })();
+    </script>
+
+</body>
+</html>

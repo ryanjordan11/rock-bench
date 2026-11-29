@@ -211,3 +211,28 @@ export const leaderboard = query({
     return out;
   },
 });
+
+/* ---------- public blog (published posts) ---------- */
+
+export const listPublished = query({
+  args: {},
+  handler: async (ctx) => {
+    const posts = await ctx.db.query("blogs").collect();
+    return posts
+      .filter((p) => p.status === "published")
+      .sort((a, b) => (b.publishedAt || b.updatedAt) - (a.publishedAt || a.updatedAt))
+      .slice(0, 100);
+  },
+});
+
+export const getPostBySlug = query({
+  args: { slug: v.string() },
+  handler: async (ctx, { slug }) => {
+    const post = await ctx.db
+      .query("blogs")
+      .withIndex("by_slug", (q) => q.eq("slug", slug))
+      .unique();
+    if (!post || post.status !== "published") return null;
+    return post;
+  },
+});
