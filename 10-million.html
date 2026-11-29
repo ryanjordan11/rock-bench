@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>10 Million — Rock Bench</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Newsreader (Editorial Serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Newsreader', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        oirie: {
+                            bg: '#F4F5ED',
+                            panel: '#F8F9F2',
+                            surface: '#FFFFFF',
+                            ink: '#121511',
+                            muted: '#5C6358',
+                            line: '#DCE0D1',
+                            lime: '#B9F227',
+                            limeText: '#142600',
+                            forest: '#457622',
+                            forestDark: '#2E5215',
+                            sage: '#E8F2D6'
+                        }
+                    },
+                    boxShadow: {
+                        'ui': '0 24px 60px -15px rgba(18, 21, 17, 0.22)',
+                        'flat': 'none'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Textured forest & lime-green grain backdrop */
+        .oirie-grain-backdrop {
+            background-color: #2f5718;
+            background-image:
+                radial-gradient(ellipse 65% 85% at 46% 32%, rgba(196, 245, 36, 0.88) 0%, rgba(132, 196, 28, 0.45) 45%, transparent 75%),
+                radial-gradient(ellipse 50% 70% at 86% 25%, rgba(186, 238, 34, 0.65) 0%, rgba(65, 118, 34, 0.2) 55%, transparent 80%),
+                radial-gradient(ellipse 75% 90% at 15% 65%, rgba(26, 52, 12, 0.9) 0%, rgba(56, 102, 27, 0.5) 55%, transparent 85%),
+                linear-gradient(120deg, #1b360d 0%, #4d7e24 38%, #c6f624 58%, #325b18 82%, #19320c 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .oirie-grain-backdrop::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: 0.22;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.45) 0.65px, transparent 0.65px),
+                              radial-gradient(rgba(10, 20, 5, 0.55) 0.65px, transparent 0.65px);
+            background-size: 4px 4px;
+            background-position: 0 0, 2px 2px;
+        }
+    </style>
+</head>
+<body class="bg-oirie-bg text-oirie-ink font-sans min-h-screen flex flex-col antialiased selection:bg-oirie-lime selection:text-oirie-ink">
+
+    <!-- Top Structural Grid Navigation Bar -->
+    <header class="w-full border-b border-oirie-line bg-oirie-bg/95 backdrop-blur-sm sticky top-0 z-40">
+        <div class="max-w-[1280px] mx-auto flex items-center justify-between h-14">
+
+            <!-- Brand Logo (Four-point star + Rock Bench) -->
+            <a href="index.html" class="px-4 sm:px-6 h-full flex items-center gap-2 focus:outline-none group">
+                <svg class="w-4 h-4 text-oirie-ink transition-transform duration-300 group-hover:rotate-45" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+                </svg>
+                <span class="font-sans font-bold text-[21px] tracking-[-0.04em] text-oirie-ink">Rock Bench</span>
+            </a>
+
+            <!-- Right Structural Nav Cells -->
+            <div class="hidden md:flex items-center h-full border-l border-oirie-line">
+                <a href="index.html" data-nav="home" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink hover:bg-black/[0.03] transition-colors flex items-center">
+                    Home
+                </a>
+                <a href="dashboard.html" data-nav="account" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink border-l border-oirie-line hover:bg-black/[0.03] transition-colors flex items-center">
+                    Dashboard
+                </a>
+                <a href="blog.html" data-nav="blog" class="nav-btn h-full px-5 text-[13px] font-medium text-oirie-ink border-l border-oirie-line hover:bg-black/[0.03] transition-colors flex items-center">
+                    Blog
+                </a>
+                <a href="signup.html" data-nav="signup" class="h-full px-5 text-[13px] font-medium bg-oirie-ink text-white hover:bg-[#262c24] transition-colors flex items-center">
+                    Get Started
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button onclick="toggleMobileMenu()" class="md:hidden px-4 h-full flex items-center justify-center text-oirie-ink border-l border-oirie-line" aria-label="Toggle Menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-oirie-line bg-oirie-bg divide-y divide-oirie-line">
+            <a href="index.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Home</a>
+            <a href="dashboard.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Dashboard</a>
+            <a href="blog.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Blog</a>
+            <a href="tool.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Run a Benchmark</a>
+            <a href="leaderboard.html" class="block w-full text-left px-5 py-3 text-sm font-medium">Explore the Leaderboard</a>
+            <a href="signup.html" class="block w-full text-left px-5 py-3 text-sm font-semibold bg-oirie-ink text-white">Get Started</a>
+        </div>
+    </header>
+
+    <!-- Custom Toast Notification Banner -->
+    <div id="toast-container" class="fixed bottom-16 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-oirie-ink text-white px-4 py-2.5 text-xs font-medium flex items-center gap-2.5 border border-white/15 shadow-lg">
+            <span class="w-2 h-2 bg-oirie-lime inline-block"></span>
+            <span id="toast-message">Action completed</span>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow w-full">
+        <section class="max-w-[1180px] mx-auto px-4 sm:px-8 py-14 sm:py-20">
+
+            <!-- Masthead -->
+            <div class="border-b border-oirie-line pb-10 mb-12">
+                <div class="text-[11px] font-mono tracking-[0.14em] uppercase text-oirie-ink/80 mb-5">[*] THE MILESTONE</div>
+                <h1 class="font-serif font-normal text-[48px] sm:text-[72px] lg:text-[92px] leading-[1.0] tracking-[-0.03em] text-oirie-ink">10 Million</h1>
+                <p class="mt-6 text-[15px] sm:text-[17px] leading-[1.65] text-oirie-muted max-w-[620px]">
+                    10,088,169 characters reproduced verbatim across 274 tests with zero failures. The first system that makes an LLM remember perfectly.
+                </p>
+            </div>
+
+            <!-- Big stat panel -->
+            <div class="oirie-grain-backdrop text-white p-7 sm:p-10 mb-10">
+                <div class="relative z-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
+                    <div>
+                        <div class="text-[54px] sm:text-[72px] font-normal tracking-[-0.03em] leading-none tabular-nums">10,088,169</div>
+                        <div class="mt-3 text-[11px] font-bold uppercase tracking-[0.08em] text-white/85">characters verbatim recall verified independently</div>
+                    </div>
+                    <div class="text-[12px] text-white/70 leading-[1.6] sm:text-right">
+                        <div>as of Sat Nov 28, 2026 · 1:30 PM AST</div>
+                        <div class="mt-1">Tested system: <a href="https://www.ubiquitousai.dev/" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-white transition-colors">Ubiquitous AI ↗</a></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stat grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 border border-oirie-line bg-oirie-surface">
+                <div class="p-6 sm:p-8 border-b sm:border-b-0 sm:border-r border-oirie-line">
+                    <div class="text-[34px] font-bold tracking-[-0.03em] leading-none text-oirie-ink">274</div>
+                    <div class="mt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-oirie-muted">Tests run</div>
+                </div>
+                <div class="p-6 sm:p-8 border-b sm:border-b-0 sm:border-r border-oirie-line">
+                    <div class="text-[34px] font-bold tracking-[-0.03em] leading-none text-oirie-ink">0</div>
+                    <div class="mt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-oirie-muted">Failures</div>
+                </div>
+                <div class="p-6 sm:p-8">
+                    <div class="text-[34px] font-bold tracking-[-0.03em] leading-none text-oirie-ink">0%</div>
+                    <div class="mt-2 text-[11px] font-semibold uppercase tracking-[-0.01em] text-oirie-muted">Hallucinations</div>
+                </div>
+            </div>
+
+            <!-- Verification strip -->
+            <div class="mt-10 grid grid-cols-1 lg:grid-cols-2 border border-oirie-line">
+                <div class="bg-oirie-ink text-white p-6 sm:p-8">
+                    <div class="text-[26px] sm:text-[30px] font-normal tracking-[-0.02em] leading-[1.1]">SHA-256 VERIFIED</div>
+                    <div class="mt-3 font-mono text-[10px] leading-[1.7] break-all text-white/50">
+                        4c5c0db1d26610115762220df94a7a3586787d70d8a69df3a1a87ce84737c1b0
+                    </div>
+                </div>
+                <div class="bg-oirie-lime text-oirie-ink p-6 sm:p-8 flex flex-col justify-between">
+                    <div class="text-[26px] sm:text-[30px] font-bold tracking-[-0.02em] leading-[1.1]">DETERMINISTIC COVERAGE</div>
+                    <div class="mt-3 text-[13px] leading-[1.6] text-oirie-ink/80">
+                        Every answer compared character-for-character against a fixed required output. No opinions. No interpretation. Pass or fail, with proof attached to every run.
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA -->
+            <div class="mt-12 flex flex-wrap items-center gap-3">
+                <a href="tool.html" class="group flex items-center bg-oirie-ink text-white pl-4 pr-0 h-11 text-[13px] font-medium hover:bg-[#1e241c] transition-colors">
+                    <span class="pr-4">Run a Benchmark</span>
+                    <span class="w-11 h-full bg-oirie-lime text-oirie-ink flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 12L12 4M12 4H5.5M12 4V10.5" />
+                        </svg>
+                    </span>
+                </a>
+                <a href="leaderboard.html" class="flex items-center gap-2 px-3.5 h-11 text-[13px] font-medium text-oirie-ink hover:bg-black/[0.03] transition-colors whitespace-nowrap">
+                    <span class="w-2 h-2 bg-oirie-ink inline-block shrink-0"></span>
+                    <span>Explore the Leaderboard</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full border-t border-oirie-line bg-oirie-bg">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-8 pt-14 pb-12">
+            <div class="grid gap-10 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
+                <!-- Brand blurb -->
+                <div>
+                    <a href="index.html" class="inline-flex items-center gap-2 focus:outline-none group">
+                        <svg class="w-4 h-4 text-oirie-ink transition-transform duration-300 group-hover:rotate-45" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" />
+                        </svg>
+                        <span class="font-sans font-bold text-[19px] tracking-[-0.04em] text-oirie-ink">Rock Bench</span>
+                    </a>
+                    <p class="mt-4 text-[13px] leading-relaxed text-oirie-muted max-w-[250px]">
+                        Reproducible testing. Objective results. Open evaluation. Measuring AI memory through verifiable, deterministic benchmarks.
+                    </p>
+                    <div class="mt-5 flex items-center gap-2">
+                        <a href="#" aria-label="Rock Bench on X" class="w-9 h-9 grid place-items-center border border-oirie-line text-oirie-muted hover:text-oirie-ink hover:border-oirie-ink transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        </a>
+                        <a href="#" aria-label="Rock Bench on GitHub" class="w-9 h-9 grid place-items-center border border-oirie-line text-oirie-muted hover:text-oirie-ink hover:border-oirie-ink transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+                        </a>
+                        <a href="#" aria-label="Rock Bench on LinkedIn" class="w-9 h-9 grid place-items-center border border-oirie-line text-oirie-muted hover:text-oirie-ink hover:border-oirie-ink transition-colors">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.55V9h3.57v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.72V1.72C24 .77 23.21 0 22.23 0z"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Product -->
+                <div>
+                    <h3 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-ink">Product</h3>
+                    <ul class="mt-4 space-y-2.5 text-[13px] text-oirie-muted">
+                        <li><a href="tool.html" class="hover:text-oirie-ink transition-colors">Run a Benchmark</a></li>
+                        <li><a href="leaderboard.html" class="hover:text-oirie-ink transition-colors">Leaderboard</a></li>
+                        <li><a href="dashboard.html" class="hover:text-oirie-ink transition-colors">Dashboard</a></li>
+                        <li><a href="signup.html" class="hover:text-oirie-ink transition-colors">Get Started</a></li>
+                    </ul>
+                </div>
+
+                <!-- Resources -->
+                <div>
+                    <h3 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-ink">Resources</h3>
+                    <ul class="mt-4 space-y-2.5 text-[13px] text-oirie-muted">
+                        <li><a href="index.html" class="hover:text-oirie-ink transition-colors">Overview</a></li>
+                        <li><a href="#" class="hover:text-oirie-ink transition-colors">Methodology</a></li>
+                        <li><a href="#" class="hover:text-oirie-ink transition-colors">Documentation</a></li>
+                        <li><a href="#" class="hover:text-oirie-ink transition-colors">Deterministic Ledger</a></li>
+                    </ul>
+                </div>
+
+                <!-- Company -->
+                <div>
+                    <h3 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-ink">Company</h3>
+                    <ul class="mt-4 space-y-2.5 text-[13px] text-oirie-muted">
+                        <li><a href="#" class="hover:text-oirie-ink transition-colors">About</a></li>
+                        <li><a href="blog.html" class="hover:text-oirie-ink transition-colors">Blog</a></li>
+                        <li><a href="#" class="hover:text-oirie-ink transition-colors">Contact</a></li>
+                        <li><a href="#" class="hover:text-oirie-ink transition-colors">Careers</a></li>
+                    </ul>
+                </div>
+
+                <!-- Legal -->
+                <div>
+                    <h3 class="text-[11px] font-semibold uppercase tracking-[0.14em] text-oirie-ink">Legal</h3>
+                    <ul class="mt-4 space-y-2.5 text-[13px] text-oirie-muted">
+                        <li><a href="privacy.html" class="hover:text-oirie-ink transition-colors">Privacy</a></li>
+                        <li><a href="terms.html" class="hover:text-oirie-ink transition-colors">Terms</a></li>
+                        <li><a href="security.html" class="hover:text-oirie-ink transition-colors">Security</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Giant gradient wordmark -->
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-8 overflow-hidden">
+            <div class="font-sans font-black uppercase leading-[0.82] tracking-[-0.045em] text-center select-none whitespace-nowrap"
+                 style="font-size: clamp(3rem, 15vw, 13rem); background: linear-gradient(to bottom, #121511 0%, #121511 28%, rgba(18,21,17,0.55) 68%, rgba(18,21,17,0) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;">
+                Rock Bench
+            </div>
+        </div>
+
+        <!-- Bottom bar -->
+        <div class="border-t border-oirie-line">
+            <div class="max-w-[1280px] mx-auto px-4 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-oirie-muted">
+                <p>&copy; 2026 Rock Bench. All rights reserved.</p>
+                <div class="flex items-center gap-5">
+                    <a href="privacy.html" class="hover:text-oirie-ink transition-colors">Privacy</a>
+                    <a href="terms.html" class="hover:text-oirie-ink transition-colors">Terms</a>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-oirie-forest"></span>
+                        All systems operational
+                    </span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
