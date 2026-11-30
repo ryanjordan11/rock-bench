@@ -186,6 +186,7 @@
     adminListRuns: async function () { return await client().query("rbAdmin:listRuns", { token: getToken() }); },
     adminListBatches: async function () { return await client().query("rbAdmin:listBatches", { token: getToken() }); },
     adminResolveDispute: async function (runId) { return await client().mutation("rbAdmin:resolveDispute", { token: getToken(), runId }); },
+    adminDeleteRun: async function (runId) { return await client().mutation("rbAdmin:deleteRun", { token: getToken(), runId }); },
     adminListPosts: async function () { return await client().query("rbAdmin:listPosts", { token: getToken() }); },
     adminCreatePost: async function (post) { return await client().mutation("rbAdmin:createPost", { token: getToken(), ...post }); },
     adminUpdatePost: async function (post) { return await client().mutation("rbAdmin:updatePost", { token: getToken(), ...post }); },

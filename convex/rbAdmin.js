@@ -97,6 +97,38 @@ export const resolveDispute = mutation({
   },
 });
 
+/* ---------- run deletion (admin) ---------- */
+
+export const deleteRun = mutation({
+  args: { token: v.string(), runId: v.id("runs") },
+  handler: async (ctx, { token, runId }) => {
+    await requireAdmin(ctx, token);
+    const run = await ctx.db.get(runId);
+    if (!run) throw new Error("Run not found.");
+
+    // Keep the owner's batch progress truthful after the deletion.
+    const batch = await ctx.db
+      .query("batches")
+      .withIndex("by_user", (q) => q.eq("userId", run.userId))
+      .unique();
+    if (batch && batch.runIds.includes(runId)) {
+      const done = Math.max(0, batch.done - 1);
+      await ctx.db.patch(batch._id, {
+        done,
+        pass: Math.max(0, batch.pass - (run.verdict === "pass" ? 1 : 0)),
+        fail: Math.max(0, batch.fail - (run.verdict === "fail" ? 1 : 0)),
+        totalChars: Math.max(0, batch.totalChars - (run.expectedLen || 0)),
+        totalBytes: Math.max(0, batch.totalBytes - (run.expectedBytes || 0)),
+        runIds: batch.runIds.filter((id) => id !== runId),
+        complete: done >= batch.target,
+      });
+    }
+
+    await ctx.db.delete(runId);
+    return "ok";
+  },
+});
+
 /* ---------- blog CRUD (admin) ---------- */
 
 export const listPosts = query({

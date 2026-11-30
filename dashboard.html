@@ -366,11 +366,14 @@
                 ? `<p class="text-[11px] text-[#7A5A10] mt-2">Dispute filed ${rbFormatDateTime(run.disputedAt)}: “${rbEscape(run.disputeReason)}”</p>`
                 : '';
 
-            const actions = run.disputed
+            const canAdmin = !!(currentUser && currentUser.isAdmin);
+            const actions = (run.disputed
                 ? `<span class="text-[11px] text-oirie-muted italic">Under review — disputed runs stay on record until resolved.</span>`
                 : `
                     <button onclick="toggleDisputeForm('${run.id}', true)" class="text-[11px] font-medium text-oirie-muted hover:text-[#8C1D18]">⚑ Dispute</button>
-                `;
+                `) + (canAdmin
+                ? ` <button onclick="deleteRun('${run.id}')" class="text-[11px] font-medium text-[#8C1D18] hover:underline">🗑 Delete</button>`
+                : '');
 
             return `
             <div class="p-5 ${run.disputed ? 'bg-[#FDFAF0]' : (isPass ? 'bg-oirie-sage/35' : '')}">
@@ -450,6 +453,18 @@
         function toggleDisputeForm(id, show) {
             const el = document.getElementById(`dispute-form-${id}`);
             if (el) el.classList.toggle('hidden', !show);
+        }
+
+        async function deleteRun(id) {
+            if (!confirm('Delete this run permanently? This cannot be undone.')) return;
+            try {
+                await RB.adminDeleteRun(id);
+                allRuns = await RB.getMyRuns();
+                render(currentUser, allRuns);
+                showToast('Run deleted.');
+            } catch (err) {
+                showToast(err.message || 'Could not delete run.');
+            }
         }
 
         async function submitDispute(id) {
