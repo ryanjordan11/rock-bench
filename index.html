@@ -203,6 +203,169 @@
                 </div>
             </div>
 
+            <!-- SHA-256 Checker -->
+            <section id="sha256-checker" aria-label="SHA-256 Checker" class="w-full bg-oirie-bg border-t border-oirie-line">
+                <div class="px-4 sm:px-10 py-20 sm:py-28 lg:py-32">
+                    <div class="max-w-[1180px] mx-auto">
+                        <div class="text-[11px] font-mono tracking-[0.14em] uppercase text-oirie-ink/80 mb-4">
+                            [*] SHA-256 CHECKER
+                        </div>
+
+                        <div class="border border-oirie-line bg-oirie-panel">
+                            <!-- Header -->
+                            <div class="px-5 sm:px-7 py-5 border-b border-oirie-line flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+                                <div>
+                                    <h2 class="font-serif font-normal text-[26px] sm:text-[32px] leading-[1.1] tracking-[-0.02em] text-oirie-ink">
+                                        Verify any text or file with SHA-256.
+                                    </h2>
+                                    <p class="text-[13px] text-oirie-muted mt-2 max-w-[560px]">
+                                        Hashing runs locally in your browser with the Web Crypto API. Nothing is uploaded.
+                                    </p>
+                                </div>
+                                <div class="text-[10px] font-mono uppercase tracking-[0.12em] text-oirie-muted whitespace-nowrap">
+                                    crypto.subtle · SHA-256
+                                </div>
+                            </div>
+
+                            <!-- Body -->
+                            <div class="grid grid-cols-1 lg:grid-cols-2">
+                                <!-- Slot A -->
+                                <div class="p-5 sm:p-7 border-b lg:border-b-0 lg:border-r border-oirie-line">
+                                    <label for="sha-text-a" class="block text-[10px] font-semibold uppercase tracking-[0.12em] text-oirie-muted mb-2">
+                                        Text A
+                                    </label>
+                                    <textarea id="sha-text-a" rows="5" spellcheck="false" placeholder="Type or paste the first value…"
+                                              class="w-full resize-y bg-white border border-oirie-line px-3 py-2.5 text-[13px] font-mono text-oirie-ink placeholder:text-oirie-muted/60 focus:outline-none focus:border-oirie-forest"></textarea>
+
+                                    <div class="mt-3 flex flex-wrap items-center gap-3">
+                                        <label for="sha-file-a" class="inline-flex items-center gap-2 bg-oirie-ink text-white px-3 h-9 text-[12px] font-medium hover:bg-[#1e241c] transition-colors cursor-pointer">
+                                            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                                <path d="M8 11V2M8 2L4.5 5.5M8 2l3.5 3.5M2 9v3.5A1.5 1.5 0 0 0 3.5 14h9a1.5 1.5 0 0 0 1.5-1.5V9" />
+                                            </svg>
+                                            <span>Choose file</span>
+                                        </label>
+                                        <input id="sha-file-a" type="file" class="hidden" />
+                                        <span id="sha-file-name-a" class="text-[12px] text-oirie-muted truncate max-w-[160px]"></span>
+                                        <button id="sha-clear-a" type="button" class="ml-auto text-[12px] font-medium text-oirie-muted hover:text-oirie-ink transition-colors">
+                                            Clear
+                                        </button>
+                                    </div>
+
+                                    <div class="mt-4 flex items-center justify-between gap-3 mb-2">
+                                        <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-oirie-muted">
+                                            SHA-256 digest
+                                        </span>
+                                        <button id="sha-copy-a" type="button" class="inline-flex items-center gap-1.5 border border-oirie-line px-2.5 h-7 text-[11px] font-medium text-oirie-ink hover:bg-black/[0.03] transition-colors">
+                                            <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                                                <rect x="5.5" y="5.5" width="8" height="8" rx="1" />
+                                                <path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2" />
+                                            </svg>
+                                            <span>Copy</span>
+                                        </button>
+                                    </div>
+
+                                    <div class="bg-oirie-ink p-3">
+                                        <code id="sha-output-a" class="font-mono text-[12px] leading-[1.6] break-all text-white/80">—</code>
+                                    </div>
+
+                                    <p id="sha-meta-a" class="mt-3 text-[11px] font-mono text-oirie-muted">0 lines · 0 characters · 0 bytes</p>
+                                    <p class="mt-1 text-[11px] text-oirie-muted">
+                                        Hashed <span id="sha-time-a" class="font-mono">—</span>
+                                    </p>
+                                </div>
+
+                                <!-- Slot B -->
+                                <div class="p-5 sm:p-7">
+                                    <label for="sha-text-b" class="block text-[10px] font-semibold uppercase tracking-[0.12em] text-oirie-muted mb-2">
+                                        Text B
+                                    </label>
+                                    <textarea id="sha-text-b" rows="5" spellcheck="false" placeholder="Type or paste the second value…"
+                                              class="w-full resize-y bg-white border border-oirie-line px-3 py-2.5 text-[13px] font-mono text-oirie-ink placeholder:text-oirie-muted/60 focus:outline-none focus:border-oirie-forest"></textarea>
+
+                                    <div class="mt-3 flex flex-wrap items-center gap-3">
+                                        <label for="sha-file-b" class="inline-flex items-center gap-2 bg-oirie-ink text-white px-3 h-9 text-[12px] font-medium hover:bg-[#1e241c] transition-colors cursor-pointer">
+                                            <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                                <path d="M8 11V2M8 2L4.5 5.5M8 2l3.5 3.5M2 9v3.5A1.5 1.5 0 0 0 3.5 14h9a1.5 1.5 0 0 0 1.5-1.5V9" />
+                                            </svg>
+                                            <span>Choose file</span>
+                                        </label>
+                                        <input id="sha-file-b" type="file" class="hidden" />
+                                        <span id="sha-file-name-b" class="text-[12px] text-oirie-muted truncate max-w-[160px]"></span>
+                                        <button id="sha-clear-b" type="button" class="ml-auto text-[12px] font-medium text-oirie-muted hover:text-oirie-ink transition-colors">
+                                            Clear
+                                        </button>
+                                    </div>
+
+                                    <div class="mt-4 flex items-center justify-between gap-3 mb-2">
+                                        <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-oirie-muted">
+                                            SHA-256 digest
+                                        </span>
+                                        <button id="sha-copy-b" type="button" class="inline-flex items-center gap-1.5 border border-oirie-line px-2.5 h-7 text-[11px] font-medium text-oirie-ink hover:bg-black/[0.03] transition-colors">
+                                            <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                                                <rect x="5.5" y="5.5" width="8" height="8" rx="1" />
+                                                <path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2" />
+                                            </svg>
+                                            <span>Copy</span>
+                                        </button>
+                                    </div>
+
+                                    <div class="bg-oirie-ink p-3">
+                                        <code id="sha-output-b" class="font-mono text-[12px] leading-[1.6] break-all text-white/80">—</code>
+                                    </div>
+
+                                    <p id="sha-meta-b" class="mt-3 text-[11px] font-mono text-oirie-muted">0 lines · 0 characters · 0 bytes</p>
+                                    <p class="mt-1 text-[11px] text-oirie-muted">
+                                        Hashed <span id="sha-time-b" class="font-mono">—</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Comparison -->
+                            <div class="border-t border-oirie-line px-5 sm:px-7 py-3 flex flex-wrap items-center justify-between gap-3">
+                                <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-oirie-muted">
+                                    Comparison
+                                </span>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button id="sha-sample-match" type="button" class="inline-flex items-center border border-oirie-line px-2.5 h-7 text-[11px] font-medium text-oirie-ink hover:bg-black/[0.03] transition-colors">
+                                        Load matching sample
+                                    </button>
+                                    <button id="sha-sample-diff" type="button" class="inline-flex items-center border border-oirie-line px-2.5 h-7 text-[11px] font-medium text-oirie-ink hover:bg-black/[0.03] transition-colors">
+                                        Load mismatched sample
+                                    </button>
+                                </div>
+                                <span id="sha-match" class="inline-flex items-center gap-2 text-[12px] font-medium text-oirie-muted">
+                                    <span class="w-2 h-2 bg-oirie-muted inline-block"></span>
+                                    <span>Enter two values to compare</span>
+                                </span>
+                            </div>
+
+                            <!-- Difference Detail -->
+                            <div id="sha-diff-panel" class="hidden border-t border-oirie-line px-5 sm:px-7 py-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                    <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-oirie-muted">
+                                        First difference
+                                    </span>
+                                    <span id="sha-diff-summary" class="text-[11px] font-mono text-oirie-muted"></span>
+                                </div>
+
+                                <div class="space-y-2">
+                                    <div class="bg-white border border-oirie-line p-3">
+                                        <div class="text-[10px] font-mono uppercase tracking-[0.1em] text-oirie-muted mb-1">A</div>
+                                        <div class="font-mono text-[12px] leading-[1.7] whitespace-pre-wrap break-all"><span id="sha-diff-a-prev" class="text-oirie-muted"></span><span id="sha-diff-a-char" class="bg-oirie-lime text-oirie-ink font-bold"></span><span id="sha-diff-a-next" class="text-oirie-muted"></span></div>
+                                    </div>
+                                    <div class="bg-white border border-oirie-line p-3">
+                                        <div class="text-[10px] font-mono uppercase tracking-[0.1em] text-oirie-muted mb-1">B</div>
+                                        <div class="font-mono text-[12px] leading-[1.7] whitespace-pre-wrap break-all"><span id="sha-diff-b-prev" class="text-oirie-muted"></span><span id="sha-diff-b-char" class="bg-oirie-lime text-oirie-ink font-bold"></span><span id="sha-diff-b-next" class="text-oirie-muted"></span></div>
+                                    </div>
+                                </div>
+
+                                <p id="sha-diff-hint" class="mt-2 text-[11px] text-oirie-muted"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <!-- The Problem Section -->
             <section id="custom-blank-section" aria-label="The Problem" class="w-full bg-oirie-bg border-t border-oirie-line">
                 <div class="px-4 sm:px-10 py-20 sm:py-28 flex flex-col items-center justify-center text-center">
@@ -661,9 +824,221 @@
         window.addEventListener('scroll', checkProbeCounterVisibility, { passive: true });
         window.addEventListener('resize', checkProbeCounterVisibility, { passive: true });
 
+        // SHA-256 checker: hashes text or a file locally with the Web Crypto API
+        async function rbSha256Hex(bytes) {
+            const digest = await crypto.subtle.digest('SHA-256', bytes);
+            return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        let shaA = null;
+        let shaB = null;
+
+        function shaFormat(slot, hash, byteCount, charCount, lineCount) {
+            slot.hash = (hash && hash !== '—') ? hash : null;
+            slot.output.textContent = hash || '—';
+            const parts = [];
+            if (typeof lineCount === 'number') {
+                parts.push(`${lineCount.toLocaleString('en-US')} line${lineCount === 1 ? '' : 's'}`);
+            }
+            if (typeof charCount === 'number') {
+                parts.push(`${charCount.toLocaleString('en-US')} character${charCount === 1 ? '' : 's'}`);
+            }
+            parts.push(`${byteCount.toLocaleString('en-US')} byte${byteCount === 1 ? '' : 's'}`);
+            slot.meta.textContent = parts.join(' · ');
+            slot.time.textContent = slot.hash
+                ? new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'medium' })
+                : '—';
+            updateShaMatch();
+        }
+
+        async function shaUpdateSlot(slot) {
+            if (slot.fileBytes) {
+                shaFormat(slot, await rbSha256Hex(slot.fileBytes), slot.fileBytes.length);
+                return;
+            }
+            const text = slot.text.value;
+            if (!text) {
+                shaFormat(slot, '—', 0, 0, 0);
+                return;
+            }
+            const bytes = new TextEncoder().encode(text);
+            shaFormat(slot, await rbSha256Hex(bytes), bytes.length, text.length, text.split(/\r\n|\r|\n/).length);
+        }
+
+        function updateShaMatch() {
+            const el = document.getElementById('sha-match');
+            if (!el || !shaA || !shaB) return;
+            let dot;
+            let label;
+            if (!shaA.hash || !shaB.hash) {
+                el.className = 'inline-flex items-center gap-2 text-[12px] font-medium text-oirie-muted';
+                dot = 'bg-oirie-muted';
+                label = 'Enter two values to compare';
+            } else if (shaA.hash === shaB.hash) {
+                el.className = 'inline-flex items-center gap-2 text-[12px] font-medium text-oirie-forestDark';
+                dot = 'bg-oirie-forest';
+                label = 'Hashes match';
+            } else {
+                el.className = 'inline-flex items-center gap-2 text-[12px] font-medium text-oirie-ink';
+                dot = 'bg-oirie-ink';
+                label = 'Hashes differ';
+            }
+            el.innerHTML = `<span class="w-2 h-2 ${dot} inline-block"></span><span>${label}</span>`;
+            renderShaDiff();
+        }
+
+        // Characters that are invisible get a visible stand-in in the diff view
+        function shaCharLabel(ch) {
+            if (ch === undefined) return '∅';
+            if (ch === '\n') return '↵';
+            if (ch === '\r') return '␍';
+            if (ch === '\t') return '⇥';
+            if (ch === ' ') return '␣';
+            return ch;
+        }
+
+        function shaLoadSample(kind) {
+            if (!shaA || !shaB) return;
+            const sample = 'Exact recall · deterministic proof\n274 runs · 10,088,169 characters verbatim\nSHA-256 verified';
+            const altered = 'Exact recall · deterministic proof\n275 runs · 10,088,169 characters verbatim\nSHA-256 verified';
+
+            [shaA, shaB].forEach(slot => {
+                clearTimeout(slot.debounce);
+                slot.fileBytes = null;
+                slot.file.value = '';
+                slot.fileName.textContent = '';
+            });
+
+            shaA.text.value = sample;
+            shaB.text.value = kind === 'diff' ? altered : sample;
+
+            shaUpdateSlot(shaA);
+            shaUpdateSlot(shaB);
+        }
+
+        function renderShaDiff() {
+            const panel = document.getElementById('sha-diff-panel');
+            if (!panel || !shaA || !shaB) return;
+
+            // Only text-vs-text inputs can be shown character by character
+            if (!shaA.hash || !shaB.hash || shaA.hash === shaB.hash || shaA.fileBytes || shaB.fileBytes) {
+                panel.classList.add('hidden');
+                return;
+            }
+
+            const a = shaA.text.value;
+            const b = shaB.text.value;
+            const maxLen = Math.max(a.length, b.length);
+            let first = -1;
+            let total = 0;
+            for (let i = 0; i < maxLen; i++) {
+                if (a[i] !== b[i]) {
+                    if (first === -1) first = i;
+                    total++;
+                }
+            }
+            if (first === -1) {
+                panel.classList.add('hidden');
+                return;
+            }
+
+            const radius = 60;
+            const start = Math.max(0, first - radius);
+            const set = (prefix, text, length) => {
+                document.getElementById(`sha-diff-${prefix}-prev`).textContent =
+                    (start > 0 ? '…' : '') + text.slice(start, first);
+                document.getElementById(`sha-diff-${prefix}-char`).textContent = shaCharLabel(text[first]);
+                const end = Math.min(length, first + radius + 1);
+                document.getElementById(`sha-diff-${prefix}-next`).textContent =
+                    text.slice(first + 1, end) + (end < length ? '…' : '');
+            };
+            set('a', a, a.length);
+            set('b', b, b.length);
+
+            document.getElementById('sha-diff-summary').textContent =
+                `first mismatch at character ${(first + 1).toLocaleString()} · ${total.toLocaleString()} of ${maxLen.toLocaleString()} characters differ`;
+
+            document.getElementById('sha-diff-hint').textContent = a.length === b.length
+                ? 'Same length, different content. The highlighted character is where they first diverge.'
+                : `Different length: A has ${a.length.toLocaleString()} characters, B has ${b.length.toLocaleString()}.`;
+
+            panel.classList.remove('hidden');
+        }
+
+        function initShaSlot(id) {
+            const slot = {
+                text: document.getElementById(`sha-text-${id}`),
+                file: document.getElementById(`sha-file-${id}`),
+                fileName: document.getElementById(`sha-file-name-${id}`),
+                clear: document.getElementById(`sha-clear-${id}`),
+                copy: document.getElementById(`sha-copy-${id}`),
+                output: document.getElementById(`sha-output-${id}`),
+                meta: document.getElementById(`sha-meta-${id}`),
+                time: document.getElementById(`sha-time-${id}`),
+                fileBytes: null,
+                debounce: null,
+                hash: null
+            };
+
+            // Typing text takes precedence over a previously chosen file
+            slot.text.addEventListener('input', () => {
+                if (slot.fileBytes) {
+                    slot.fileBytes = null;
+                    slot.file.value = '';
+                    slot.fileName.textContent = '';
+                }
+                clearTimeout(slot.debounce);
+                slot.debounce = setTimeout(() => shaUpdateSlot(slot), 150);
+            });
+
+            slot.file.addEventListener('change', async () => {
+                const file = slot.file.files && slot.file.files[0];
+                if (!file) {
+                    slot.fileBytes = null;
+                    slot.fileName.textContent = '';
+                    await shaUpdateSlot(slot);
+                    return;
+                }
+                slot.fileBytes = new Uint8Array(await file.arrayBuffer());
+                slot.fileName.textContent = file.name;
+                slot.text.value = '';
+                await shaUpdateSlot(slot);
+            });
+
+            slot.clear.addEventListener('click', async () => {
+                clearTimeout(slot.debounce);
+                slot.fileBytes = null;
+                slot.file.value = '';
+                slot.fileName.textContent = '';
+                slot.text.value = '';
+                await shaUpdateSlot(slot);
+            });
+
+            slot.copy.addEventListener('click', async () => {
+                if (!slot.hash) return;
+                try {
+                    await navigator.clipboard.writeText(slot.hash);
+                    showToast('SHA-256 copied to clipboard');
+                } catch (err) {
+                    showToast('Copy failed — select the hash manually');
+                }
+            });
+
+            return slot;
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             updateProblemScrollHighlight();
             checkProbeCounterVisibility();
+
+            shaA = initShaSlot('a');
+            shaB = initShaSlot('b');
+
+            document.getElementById('sha-sample-match').addEventListener('click', () => shaLoadSample('match'));
+            document.getElementById('sha-sample-diff').addEventListener('click', () => shaLoadSample('diff'));
+
+            shaUpdateSlot(shaA);
+            shaUpdateSlot(shaB);
         });
     </script>
 </body>
